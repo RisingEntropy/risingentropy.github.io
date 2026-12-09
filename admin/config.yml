@@ -1,0 +1,49 @@
+# Sveltia CMS — https://sveltiacms.app/en/docs
+# Saving an entry commits to master; the GitHub Action then rebuilds and deploys the site.
+backend:
+  name: github
+  repo: RisingEntropy/risingentropy.github.io
+  branch: master
+  # no OAuth server: sign in with a GitHub personal access token
+  auth_methods: [token]
+  commit_messages:
+    create: 'blog: 新增 {{slug}}'
+    update: 'blog: 更新 {{slug}}'
+    delete: 'blog: 删除 {{slug}}'
+    uploadMedia: 'blog: 上传 {{path}}'
+    deleteMedia: 'blog: 删除 {{path}}'
+
+# Images are committed to blog/source/images and served at /blog/images/
+media_folder: blog/source/images
+public_folder: /blog/images
+
+collections:
+  - name: posts
+    label: 博客文章
+    label_singular: 文章
+    folder: blog/source/_posts
+    extension: md
+    format: frontmatter
+    create: true
+    # file name = URL: blog/source/_posts/<slug>.md -> /blog/<slug>
+    slug:
+      editable: [create]
+      hint: '文章网址，只用小写英文、数字和连字符，例如 my-first-post（创建后不可修改）'
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', '只能包含小写字母、数字和连字符']
+    summary: "{{title}}"
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: 标题, widget: string }
+      - name: date
+        label: 日期
+        widget: datetime
+        format: 'YYYY-MM-DD HH:mm:ss ZZ'
+        input_timezone: Asia/Shanghai
+        default: '{{now}}'
+      - { name: tags, label: 标签, widget: list, required: false, hint: '输入后回车或用逗号分隔' }
+      - { name: categories, label: 分类, widget: list, required: false, default: [学习笔记] }
+      - { name: description, label: 摘要, widget: text, required: false }
+      - { name: published, label: 发布, widget: boolean, default: true, required: false, hint: '关闭后保存为未发布（站点上不显示）' }
+      - { name: permalink, label: 自定义链接, widget: string, required: false, hint: '一般留空' }
+      - { name: disableNunjucks, label: 禁用模板语法, widget: boolean, default: true, required: false, hint: '保持开启，正文里写 {{ 或 {% 才不会导致构建失败' }
+      - { name: body, label: 正文, widget: markdown }
