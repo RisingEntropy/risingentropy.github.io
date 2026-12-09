@@ -1,844 +1,243 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html>
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>woj2378 架设电话线 | Haoyu Deng&#39;s Blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  
+    <link rel="shortcut icon" href="/blog/favicon.ico">
+  
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  
+  
+  <link rel="alternate" href="/blog/atom.xml" title="Haoyu Deng's Blog" type="application/atom+xml">
+  
+  
+<link rel="stylesheet" href="/blog/css/style.css">
 
-  <title>woj2378 架设电话线</title>
-  <meta name='description' content='Haoyu Deng's personal page'>
-
-  <link rel="canonical" href="/blog/move-from-leanote-186">
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="woj2378 架设电话线 – Haoyu Deng's page">
-  <meta name="twitter:description" content="题面
-最近，Farmer John的奶牛们越来越不满于牛棚里一塌糊涂的电话服务，于是，她们要求FJ把那些老旧的电话线换成性能更好的新电话线。新的电话线架设 在已有的N(2 &amp;lt;= N &amp;lt;=100,000)根电话线杆上，第i根电话线杆的高度为 height_i米(1 &amp;lt;= height_i &amp;lt;=100)。电话线总是从一根电话线杆的顶端被引到相邻的那根的顶端，如果这两根电话线杆的高度不同，那么FJ就必须为此支付 C*电话线杆高度差(1 &amp;lt;= C &amp;lt;=100)的费用。当然，你不能移动电话线杆，只能 按原有的顺序在相邻杆间架设电话线。Farmer John认为，加高某些电话线杆能减少架设电话线的总花费，尽管这项工作也需要支出一定的费用。更准确地，如果他把一根电话线杆加高X米的话 ，他得为此付出X^2的费用。请你帮Farmer John计算一下，如果合理地进行这两种工作，他最少要在这 个电话线改造工程上花多少钱。
-输入
-第1行: 2个用空格隔开的整数：N和C
-第2..N+1行: 第i+1行仅有一个整数：height_i
-输出
-第1行: 输出Farmer John完成电话线改造工程所需要的最小花费
-样例输入
-5 2
-2
-3
-5
-1
-4
-
-样例输出
-15
-
-提示
-输出说明:
-最好的改造方法是：Farmer John把第一根电话线杆加高1米，把第四根加 高 2米，使得它们的高度依次为3，3，5，3，4米。这样花在加高电线杆上的钱是 5。此时，拉电话线的费用为2*(0+2+2+1) = 10，总花费为15。
-解答
-单调队列优化DP。我们很容易推出如下方程式：
-\(dp[i][j] = (j-h[i])^2+min(dp[i-1][k]+c\times |i-k|)\)然后hjy讲过，去除这个讨厌的绝对值的办法就是分类讨论。
-然后嘛：\((j-h[i])^2+min\{ dp[i-1][k]-ck\}+cj j\ge k\)
-\((j-h[i])^2+min\{ dp[i-1][k]+ck\}-cj j\le k\)
-然后就完了。
-其实吧也没必要单独使用单调队列，直接遍历的时候就顺便更新了。
-```cpp
-// luogu-judger-enable-o2
-include
-include 
-define MAXN 100005
-const int INF = 0x3f3f3f3f;
-int h[MAXN];
-int dp[MAXN][201];
-inline int read(){
-    int x = 0,f = 1;
-    char c = getchar();
-    while(c&amp;lt;’0’||c&amp;gt;’9’){ if(c==’-‘)f = -1;c = getchar(); }
-    while(c&amp;gt;=’0’&amp;amp;&amp;amp;c&amp;lt;=’9’){ x = (x«1)+(x«3)+(c^’0’);c = getchar(); }
-    return xf;
-}
-inline int abs(int a){return a&amp;gt;0?a:-a;}
-inline int min(int a,int b){return a&amp;lt;b?a:b;}
-int main(void){
-    int n = read(),c = read();
-    for(int i = 1;i&amp;lt;=n;i++)h[i] = read();
-    memset(dp,0x3f,sizeof(dp));
-    for(int i = h[1];i&amp;lt;=100;i++) dp[1][i] = (h[1]-i)(h[1]-i);
-    for(int i = 2;i&amp;lt;=n;i++){
-        int k = INF;
-        for(int j = h[i-1];j&amp;lt;=100;j++){
-            k = min(k,dp[i-1][j]-cj);//找min括号里面的部分
-            if(j&amp;gt;=h[i])dp[i][j] = k+cj+(j-h[i])(j-h[i]);//因为不能把电话杆变矮，使用必须大于h[i]
-        }
-        k = INF;
-        for(int j = 100;j&amp;gt;=h[i-1];j–){//倒着来，并且只枚举到h[i]
-        //因为如果h[i]&amp;lt;h[i-1]，对于h[i]可以枚举到，但是对于h[i-1]-h[i]之间的数就枚举不到了。
-        //如果h[i]&amp;gt;h[i-1]，显然不影响，因为我们不能把它变矮
-            k = min(k,dp[i-1][j]+cj);
-            dp[i][j] = min(k-cj+(j-h[i])(j-h[i]),dp[i][j]);
-        }
-    }
-    int ans = 0x3f3f3f3f;
-    for(int i = 1;i&amp;lt;=100;i++)ans = min(ans,dp[n][i]);
-    printf(“%d”,ans);
-    return 0;
-}
-">
-  <meta name="twitter:image:src" content="/images/posts/OI.png">
-
-  <!-- Facebook OpenGraph -->
-  <meta property="og:title" content="woj2378 架设电话线 – Haoyu Deng's page">
-  <meta property="og:description" content="题面
-最近，Farmer John的奶牛们越来越不满于牛棚里一塌糊涂的电话服务，于是，她们要求FJ把那些老旧的电话线换成性能更好的新电话线。新的电话线架设 在已有的N(2 &amp;lt;= N &amp;lt;=100,000)根电话线杆上，第i根电话线杆的高度为 height_i米(1 &amp;lt;= height_i &amp;lt;=100)。电话线总是从一根电话线杆的顶端被引到相邻的那根的顶端，如果这两根电话线杆的高度不同，那么FJ就必须为此支付 C*电话线杆高度差(1 &amp;lt;= C &amp;lt;=100)的费用。当然，你不能移动电话线杆，只能 按原有的顺序在相邻杆间架设电话线。Farmer John认为，加高某些电话线杆能减少架设电话线的总花费，尽管这项工作也需要支出一定的费用。更准确地，如果他把一根电话线杆加高X米的话 ，他得为此付出X^2的费用。请你帮Farmer John计算一下，如果合理地进行这两种工作，他最少要在这 个电话线改造工程上花多少钱。
-输入
-第1行: 2个用空格隔开的整数：N和C
-第2..N+1行: 第i+1行仅有一个整数：height_i
-输出
-第1行: 输出Farmer John完成电话线改造工程所需要的最小花费
-样例输入
-5 2
-2
-3
-5
-1
-4
-
-样例输出
-15
-
-提示
-输出说明:
-最好的改造方法是：Farmer John把第一根电话线杆加高1米，把第四根加 高 2米，使得它们的高度依次为3，3，5，3，4米。这样花在加高电线杆上的钱是 5。此时，拉电话线的费用为2*(0+2+2+1) = 10，总花费为15。
-解答
-单调队列优化DP。我们很容易推出如下方程式：
-\(dp[i][j] = (j-h[i])^2+min(dp[i-1][k]+c\times |i-k|)\)然后hjy讲过，去除这个讨厌的绝对值的办法就是分类讨论。
-然后嘛：\((j-h[i])^2+min\{ dp[i-1][k]-ck\}+cj j\ge k\)
-\((j-h[i])^2+min\{ dp[i-1][k]+ck\}-cj j\le k\)
-然后就完了。
-其实吧也没必要单独使用单调队列，直接遍历的时候就顺便更新了。
-```cpp
-// luogu-judger-enable-o2
-include
-include 
-define MAXN 100005
-const int INF = 0x3f3f3f3f;
-int h[MAXN];
-int dp[MAXN][201];
-inline int read(){
-    int x = 0,f = 1;
-    char c = getchar();
-    while(c&amp;lt;’0’||c&amp;gt;’9’){ if(c==’-‘)f = -1;c = getchar(); }
-    while(c&amp;gt;=’0’&amp;amp;&amp;amp;c&amp;lt;=’9’){ x = (x«1)+(x«3)+(c^’0’);c = getchar(); }
-    return xf;
-}
-inline int abs(int a){return a&amp;gt;0?a:-a;}
-inline int min(int a,int b){return a&amp;lt;b?a:b;}
-int main(void){
-    int n = read(),c = read();
-    for(int i = 1;i&amp;lt;=n;i++)h[i] = read();
-    memset(dp,0x3f,sizeof(dp));
-    for(int i = h[1];i&amp;lt;=100;i++) dp[1][i] = (h[1]-i)(h[1]-i);
-    for(int i = 2;i&amp;lt;=n;i++){
-        int k = INF;
-        for(int j = h[i-1];j&amp;lt;=100;j++){
-            k = min(k,dp[i-1][j]-cj);//找min括号里面的部分
-            if(j&amp;gt;=h[i])dp[i][j] = k+cj+(j-h[i])(j-h[i]);//因为不能把电话杆变矮，使用必须大于h[i]
-        }
-        k = INF;
-        for(int j = 100;j&amp;gt;=h[i-1];j–){//倒着来，并且只枚举到h[i]
-        //因为如果h[i]&amp;lt;h[i-1]，对于h[i]可以枚举到，但是对于h[i-1]-h[i]之间的数就枚举不到了。
-        //如果h[i]&amp;gt;h[i-1]，显然不影响，因为我们不能把它变矮
-            k = min(k,dp[i-1][j]+cj);
-            dp[i][j] = min(k-cj+(j-h[i])(j-h[i]),dp[i][j]);
-        }
-    }
-    int ans = 0x3f3f3f3f;
-    for(int i = 1;i&amp;lt;=100;i++)ans = min(ans,dp[n][i]);
-    printf(“%d”,ans);
-    return 0;
-}
-">
-  <meta property="og:image" content="/images/posts/OI.png">
-
-  <!-- Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-
-  <!-- Ionicons -->
-  <link href="https://unpkg.com/ionicons@4.5.0/dist/css/ionicons.min.css" rel="stylesheet">
-
-  <link rel="stylesheet" href="/assets/main.css">
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-  <script> 
-    MathJax = {
-      tex: {
-        inlineMath: [['$', '$']],
-        displayMath: [['$$','$$'], ['\\(','\\)'], ['\\[','\\]']],
-        processEscapes: true
-      }
-    };
-    </script>
-</head>
+<meta name="generator" content="Hexo 7.3.0"></head>
 
 <body>
-
-    
-
-    <!-- begin header -->
-<header class="c-header">
-  <div class="container">
-    <div class="row">
-      <div class="c-header__inner">
-
-        <div class="logo">
-          <a class="logo__link" href="/">
-          
-            Haoyu Deng
-          
-          </a>
-        </div>
-
-        <nav class="main-nav">
-          <div class="main-nav__box">
-
-            <div class="nav__icon-close">
-              <i class="ion ion-md-close"></i>
-            </div>
-
-            <div class="nav__title">Menu</div>
-
-              <ul class="nav__list list-reset">
-
-              
-                
-                <li class="nav__item">
-                  <a href="/" class="nav__link">Home</a>
-                </li>
-                
-              
-                
-                <li class="nav__item">
-                  <a href="/publications/" class="nav__link">Publications</a>
-                </li>
-                
-              
-                
-                <li class="nav__item">
-                  <a href="/projects/" class="nav__link">Projects</a>
-                </li>
-                
-              
-                
-                <li class="nav__item">
-                  <a href="/blog/" class="nav__link">Blog</a>
-                </li>
-                
-              
-                
-                <li class="nav__item dropdown">
-                  <span class="nav__link dropdown-toggle">Pages <i class="ion ion-ios-arrow-down arrow-down"></i></span>
-                  <div class="dropdown-menu">
-                    
-                      <a href="/about/" class="nav__link">About</a>
-                    
-                      <a href="/single_pages/" class="nav__link">Single Page Resource</a>
-                    
-                  </div>
-                </li>
-
-                
-              
-
-            </ul>
-          </div>
-
-          <!--bookshop-live name(social-link.jekyll.html) params() context() -->
-          
-<div class="social">
-  <ul class="social__list list-reset">
-    
-    <li class="social__item">
-      <a class="social__link" href="https://github.com/RisingEntropy" target="_blank" rel="noopener" aria-label="github icon"><i class="ion ion-logo-github"></i></a>
-    </li>
-    
-  </ul>
-</div>
-
-          <!--bookshop-live end-->
-        </nav>
-
-        <div class="nav-button">
-          <i class="nav__icon nav__icon-menu ion ion-md-menu"></i>
-        </div>
-
-      </div>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/blog/" id="logo">Haoyu Deng&#39;s Blog</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/blog/" id="subtitle">学习与研究笔记</a>
+        </h2>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+        
+          <a class="main-nav-link" href="/blog/">Blog</a>
+        
+          <a class="main-nav-link" href="/blog/archives">Archives</a>
+        
+          <a class="main-nav-link" href="/blog/categories">Categories</a>
+        
+          <a class="main-nav-link" href="/blog/tags">Tags</a>
+        
+      </nav>
     </div>
   </div>
 </header>
-<!-- end header -->
 
-    <div class="post-top">
-  <div class="container">
-    <div class="row">
-
-      
-      <div class="col col-6 col-d-12">
-        <div class="post-image">
-          <img loading="lazy" src="/images/posts/OI.png" alt="woj2378 架设电话线">
-        </div>
-      </div>
-      
-
-      <div class="col col-6 col-d-12">
-        <div class="post__info">
-
-          
-          <div class="post-tags">
-            
-              <a href="/tag/oi" class="post-tags__tag">OI</a>
-            
-              <a href="/tag/former blog" class="post-tags__tag">former blog</a>
-            
-          </div>
-          
-
-          <h1 class="post__title">
-            woj2378 架设电话线
-          </h1>
-
-          <div class="post__meta">
-            <div class="post__author-image">
-              <img loading="lazy" src="/images/avatar.jpg" alt="Haoyu Deng">
-            </div>
-
-            <div class="post__meta-bottom">
-              <div class="post__author">Haoyu Deng</div>
-              <time class="post__date" datetime="2019-04-06T06:40:28+00:00">06 Apr 2019</time>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
+      <div class="outer">
+        <section id="main"><article id="post-move-from-leanote-186" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/blog/move-from-leanote-186.html" class="article-date">
+  <time class="dt-published" datetime="2019-04-05T22:40:28.000Z" itemprop="datePublished">2019-04-06</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/blog/categories/OI/">OI</a>
   </div>
-</div>
 
-<!-- begin post -->
-<div class="container animate">
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      woj2378 架设电话线
+    </h1>
+  
 
-  <article class="post">
-
-    <div class="post__content">
-      <h1 id="题面">题面</h1>
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h1>题面</h1>
 <p>最近，Farmer John的奶牛们越来越不满于牛棚里一塌糊涂的电话服务，于是，她们要求FJ把那些老旧的电话线换成性能更好的新电话线。新的电话线架设 在已有的N(2 &lt;= N &lt;=100,000)根电话线杆上，第i根电话线杆的高度为 height_i米(1 &lt;= height_i &lt;=100)。电话线总是从一根电话线杆的顶端被引到相邻的那根的顶端，如果这两根电话线杆的高度不同，那么FJ就必须为此支付 C*电话线杆高度差(1 &lt;= C &lt;=100)的费用。当然，你不能移动电话线杆，只能 按原有的顺序在相邻杆间架设电话线。Farmer John认为，加高某些电话线杆能减少架设电话线的总花费，尽管这项工作也需要支出一定的费用。更准确地，如果他把一根电话线杆加高X米的话 ，他得为此付出X^2的费用。请你帮Farmer John计算一下，如果合理地进行这两种工作，他最少要在这 个电话线改造工程上花多少钱。</p>
-<h1 id="输入">输入</h1>
+<h1>输入</h1>
 <p>第1行: 2个用空格隔开的整数：N和C
 第2..N+1行: 第i+1行仅有一个整数：height_i</p>
-<h1 id="输出">输出</h1>
+<h1>输出</h1>
 <p>第1行: 输出Farmer John完成电话线改造工程所需要的最小花费</p>
-<h1 id="样例输入">样例输入</h1>
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>5 2
-2
-3
-5
-1
-4
-</code></pre></div></div>
-<h1 id="样例输出">样例输出</h1>
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>15
-</code></pre></div></div>
+<h1>样例输入</h1>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">5 2</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">5</span><br><span class="line">1</span><br><span class="line">4</span><br></pre></td></tr></table></figure>
+<h1>样例输出</h1>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">15</span><br></pre></td></tr></table></figure>
 <p>提示
 输出说明:
 最好的改造方法是：Farmer John把第一根电话线杆加高1米，把第四根加 高 2米，使得它们的高度依次为3，3，5，3，4米。这样花在加高电线杆上的钱是 5。此时，拉电话线的费用为2*(0+2+2+1) = 10，总花费为15。</p>
-<h1 id="解答">解答</h1>
+<h1>解答</h1>
 <p>单调队列优化DP。我们很容易推出如下方程式：
-\(dp[i][j] = (j-h[i])^2+min(dp[i-1][k]+c\times |i-k|)\)然后<code class="language-plaintext highlighter-rouge">hjy</code>讲过，去除这个讨厌的绝对值的办法就是分类讨论。
-然后嘛：\((j-h[i])^2+min\{ dp[i-1][k]-ck\}+cj j\ge k\)
-\((j-h[i])^2+min\{ dp[i-1][k]+ck\}-cj j\le k\)
+<section><eqn><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>d</mi><mi>p</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo><mo>=</mo><mo stretchy="false">(</mo><mi>j</mi><mo>−</mo><mi>h</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false">(</mo><mi>d</mi><mi>p</mi><mo stretchy="false">[</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo><mo>+</mo><mi>c</mi><mo>×</mo><mi mathvariant="normal">∣</mi><mi>i</mi><mo>−</mo><mi>k</mi><mi mathvariant="normal">∣</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">dp[i][j] = (j-h[i])^2+min(dp[i-1][k]+c\times |i-k|)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal">p</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mclose">]</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mclose">]</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">min</span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mord mathnormal">p</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">]</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord">∣</span><span class="mclose">)</span></span></span></span></span></eqn></section>然后<code>hjy</code>讲过，去除这个讨厌的绝对值的办法就是分类讨论。
+然后嘛：<section><eqn><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi>j</mi><mo>−</mo><mi>h</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false">{</mo><mi>d</mi><mi>p</mi><mo stretchy="false">[</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo><mo>−</mo><mi>c</mi><mi>k</mi><mo stretchy="false">}</mo><mo>+</mo><mi>c</mi><mi>j</mi><mi>j</mi><mo>≥</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">(j-h[i])^2+min\{ dp[i-1][k]-ck\}+cj j\ge k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mclose">]</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">min</span><span class="mopen">{</span><span class="mord mathnormal">d</span><span class="mord mathnormal">p</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">]</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">c</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span></eqn></section>
+<section><eqn><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi>j</mi><mo>−</mo><mi>h</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false">{</mo><mi>d</mi><mi>p</mi><mo stretchy="false">[</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="false">]</mo><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo><mo>+</mo><mi>c</mi><mi>k</mi><mo stretchy="false">}</mo><mo>−</mo><mi>c</mi><mi>j</mi><mi>j</mi><mo>≤</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">(j-h[i])^2+min\{ dp[i-1][k]+ck\}-cj j\le k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mclose">]</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">min</span><span class="mopen">{</span><span class="mord mathnormal">d</span><span class="mord mathnormal">p</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">]</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">c</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span></eqn></section>
 然后就完了。
 其实吧也没必要单独使用单调队列，直接遍历的时候就顺便更新了。</p>
-<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// luogu-judger-enable-o2</span>
-<span class="cp"># include&lt;string.h&gt;
-# include &lt;stdio.h&gt;
-# define MAXN 100005
-</span><span class="k">const</span> <span class="kt">int</span> <span class="n">INF</span> <span class="o">=</span> <span class="mh">0x3f3f3f3f</span><span class="p">;</span>
-<span class="kt">int</span> <span class="n">h</span><span class="p">[</span><span class="n">MAXN</span><span class="p">];</span>
-<span class="kt">int</span> <span class="n">dp</span><span class="p">[</span><span class="n">MAXN</span><span class="p">][</span><span class="mi">201</span><span class="p">];</span>
-<span class="kr">inline</span> <span class="kt">int</span> <span class="nf">read</span><span class="p">(){</span>
-    <span class="kt">int</span> <span class="n">x</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span><span class="n">f</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
-    <span class="kt">char</span> <span class="n">c</span> <span class="o">=</span> <span class="n">getchar</span><span class="p">();</span>
-    <span class="k">while</span><span class="p">(</span><span class="n">c</span><span class="o">&lt;</span><span class="sc">'0'</span><span class="o">||</span><span class="n">c</span><span class="o">&gt;</span><span class="sc">'9'</span><span class="p">){</span> <span class="k">if</span><span class="p">(</span><span class="n">c</span><span class="o">==</span><span class="sc">'-'</span><span class="p">)</span><span class="n">f</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span><span class="n">c</span> <span class="o">=</span> <span class="n">getchar</span><span class="p">();</span> <span class="p">}</span>
-    <span class="k">while</span><span class="p">(</span><span class="n">c</span><span class="o">&gt;=</span><span class="sc">'0'</span><span class="o">&amp;&amp;</span><span class="n">c</span><span class="o">&lt;=</span><span class="sc">'9'</span><span class="p">){</span> <span class="n">x</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span><span class="o">&lt;&lt;</span><span class="mi">1</span><span class="p">)</span><span class="o">+</span><span class="p">(</span><span class="n">x</span><span class="o">&lt;&lt;</span><span class="mi">3</span><span class="p">)</span><span class="o">+</span><span class="p">(</span><span class="n">c</span><span class="o">^</span><span class="sc">'0'</span><span class="p">);</span><span class="n">c</span> <span class="o">=</span> <span class="n">getchar</span><span class="p">();</span> <span class="p">}</span>
-    <span class="k">return</span> <span class="n">x</span><span class="o">*</span><span class="n">f</span><span class="p">;</span>
-<span class="p">}</span>
-<span class="kr">inline</span> <span class="kt">int</span> <span class="nf">abs</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">){</span><span class="k">return</span> <span class="n">a</span><span class="o">&gt;</span><span class="mi">0</span><span class="o">?</span><span class="n">a</span><span class="o">:-</span><span class="n">a</span><span class="p">;}</span>
-<span class="kr">inline</span> <span class="kt">int</span> <span class="nf">min</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span><span class="kt">int</span> <span class="n">b</span><span class="p">){</span><span class="k">return</span> <span class="n">a</span><span class="o">&lt;</span><span class="n">b</span><span class="o">?</span><span class="n">a</span><span class="o">:</span><span class="n">b</span><span class="p">;}</span>
-<span class="kt">int</span> <span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">){</span>
-    <span class="kt">int</span> <span class="n">n</span> <span class="o">=</span> <span class="n">read</span><span class="p">(),</span><span class="n">c</span> <span class="o">=</span> <span class="n">read</span><span class="p">();</span>
-    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span><span class="n">i</span><span class="o">&lt;=</span><span class="n">n</span><span class="p">;</span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">read</span><span class="p">();</span>
-    <span class="n">memset</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="mh">0x3f</span><span class="p">,</span><span class="k">sizeof</span><span class="p">(</span><span class="n">dp</span><span class="p">));</span>
-    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">];</span><span class="n">i</span><span class="o">&lt;=</span><span class="mi">100</span><span class="p">;</span><span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="n">dp</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="n">i</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="n">i</span><span class="p">);</span>
-    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span><span class="n">i</span><span class="o">&lt;=</span><span class="n">n</span><span class="p">;</span><span class="n">i</span><span class="o">++</span><span class="p">){</span>
-        <span class="kt">int</span> <span class="n">k</span> <span class="o">=</span> <span class="n">INF</span><span class="p">;</span>
-        <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">];</span><span class="n">j</span><span class="o">&lt;=</span><span class="mi">100</span><span class="p">;</span><span class="n">j</span><span class="o">++</span><span class="p">){</span>
-            <span class="n">k</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">]</span><span class="o">-</span><span class="n">c</span><span class="o">*</span><span class="n">j</span><span class="p">);</span><span class="c1">//找min括号里面的部分</span>
-            <span class="k">if</span><span class="p">(</span><span class="n">j</span><span class="o">&gt;=</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">k</span><span class="o">+</span><span class="n">c</span><span class="o">*</span><span class="n">j</span><span class="o">+</span><span class="p">(</span><span class="n">j</span><span class="o">-</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="o">*</span><span class="p">(</span><span class="n">j</span><span class="o">-</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span><span class="c1">//因为不能把电话杆变矮，使用必须大于h[i]</span>
-        <span class="p">}</span>
-        <span class="n">k</span> <span class="o">=</span> <span class="n">INF</span><span class="p">;</span>
-        <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">100</span><span class="p">;</span><span class="n">j</span><span class="o">&gt;=</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">];</span><span class="n">j</span><span class="o">--</span><span class="p">){</span><span class="c1">//倒着来，并且只枚举到h[i]</span>
-        <span class="c1">//因为如果h[i]&lt;h[i-1]，对于h[i]可以枚举到，但是对于h[i-1]-h[i]之间的数就枚举不到了。</span>
-        <span class="c1">//如果h[i]&gt;h[i-1]，显然不影响，因为我们不能把它变矮</span>
-            <span class="n">k</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">]</span><span class="o">+</span><span class="n">c</span><span class="o">*</span><span class="n">j</span><span class="p">);</span>
-            <span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">k</span><span class="o">-</span><span class="n">c</span><span class="o">*</span><span class="n">j</span><span class="o">+</span><span class="p">(</span><span class="n">j</span><span class="o">-</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="o">*</span><span class="p">(</span><span class="n">j</span><span class="o">-</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span><span class="n">dp</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]);</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-    <span class="kt">int</span> <span class="n">ans</span> <span class="o">=</span> <span class="mh">0x3f3f3f3f</span><span class="p">;</span>
-    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span><span class="n">i</span><span class="o">&lt;=</span><span class="mi">100</span><span class="p">;</span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="n">ans</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">ans</span><span class="p">,</span><span class="n">dp</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="n">i</span><span class="p">]);</span>
-    <span class="n">printf</span><span class="p">(</span><span class="s">"%d"</span><span class="p">,</span><span class="n">ans</span><span class="p">);</span>
-    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
-<span class="p">}</span>
-
-</code></pre></div></div>
-
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="comment">// luogu-judger-enable-o2</span></span><br><span class="line"><span class="meta"># <span class="keyword">include</span><span class="string">&lt;string.h&gt;</span></span></span><br><span class="line"><span class="meta"># <span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta"># <span class="keyword">define</span> MAXN 100005</span></span><br><span class="line"><span class="type">const</span> <span class="type">int</span> INF = <span class="number">0x3f3f3f3f</span>;</span><br><span class="line"><span class="type">int</span> h[MAXN];</span><br><span class="line"><span class="type">int</span> dp[MAXN][<span class="number">201</span>];</span><br><span class="line"><span class="function"><span class="keyword">inline</span> <span class="type">int</span> <span class="title">read</span><span class="params">()</span></span>&#123;</span><br><span class="line">    <span class="type">int</span> x = <span class="number">0</span>,f = <span class="number">1</span>;</span><br><span class="line">    <span class="type">char</span> c = <span class="built_in">getchar</span>();</span><br><span class="line">    <span class="keyword">while</span>(c&lt;<span class="string">&#x27;0&#x27;</span>||c&gt;<span class="string">&#x27;9&#x27;</span>)&#123; <span class="keyword">if</span>(c==<span class="string">&#x27;-&#x27;</span>)f = <span class="number">-1</span>;c = <span class="built_in">getchar</span>(); &#125;</span><br><span class="line">    <span class="keyword">while</span>(c&gt;=<span class="string">&#x27;0&#x27;</span>&amp;&amp;c&lt;=<span class="string">&#x27;9&#x27;</span>)&#123; x = (x&lt;&lt;<span class="number">1</span>)+(x&lt;&lt;<span class="number">3</span>)+(c^<span class="string">&#x27;0&#x27;</span>);c = <span class="built_in">getchar</span>(); &#125;</span><br><span class="line">    <span class="keyword">return</span> x*f;</span><br><span class="line">&#125;</span><br><span class="line"><span class="function"><span class="keyword">inline</span> <span class="type">int</span> <span class="title">abs</span><span class="params">(<span class="type">int</span> a)</span></span>&#123;<span class="keyword">return</span> a&gt;<span class="number">0</span>?a:-a;&#125;</span><br><span class="line"><span class="function"><span class="keyword">inline</span> <span class="type">int</span> <span class="title">min</span><span class="params">(<span class="type">int</span> a,<span class="type">int</span> b)</span></span>&#123;<span class="keyword">return</span> a&lt;b?a:b;&#125;</span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">(<span class="type">void</span>)</span></span>&#123;</span><br><span class="line">    <span class="type">int</span> n = <span class="built_in">read</span>(),c = <span class="built_in">read</span>();</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i = <span class="number">1</span>;i&lt;=n;i++)h[i] = <span class="built_in">read</span>();</span><br><span class="line">    <span class="built_in">memset</span>(dp,<span class="number">0x3f</span>,<span class="keyword">sizeof</span>(dp));</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i = h[<span class="number">1</span>];i&lt;=<span class="number">100</span>;i++) dp[<span class="number">1</span>][i] = (h[<span class="number">1</span>]-i)*(h[<span class="number">1</span>]-i);</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i = <span class="number">2</span>;i&lt;=n;i++)&#123;</span><br><span class="line">        <span class="type">int</span> k = INF;</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j = h[i<span class="number">-1</span>];j&lt;=<span class="number">100</span>;j++)&#123;</span><br><span class="line">            k = <span class="built_in">min</span>(k,dp[i<span class="number">-1</span>][j]-c*j);<span class="comment">//找min括号里面的部分</span></span><br><span class="line">            <span class="keyword">if</span>(j&gt;=h[i])dp[i][j] = k+c*j+(j-h[i])*(j-h[i]);<span class="comment">//因为不能把电话杆变矮，使用必须大于h[i]</span></span><br><span class="line">        &#125;</span><br><span class="line">        k = INF;</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j = <span class="number">100</span>;j&gt;=h[i<span class="number">-1</span>];j--)&#123;<span class="comment">//倒着来，并且只枚举到h[i]</span></span><br><span class="line">        <span class="comment">//因为如果h[i]&lt;h[i-1]，对于h[i]可以枚举到，但是对于h[i-1]-h[i]之间的数就枚举不到了。</span></span><br><span class="line">        <span class="comment">//如果h[i]&gt;h[i-1]，显然不影响，因为我们不能把它变矮</span></span><br><span class="line">            k = <span class="built_in">min</span>(k,dp[i<span class="number">-1</span>][j]+c*j);</span><br><span class="line">            dp[i][j] = <span class="built_in">min</span>(k-c*j+(j-h[i])*(j-h[i]),dp[i][j]);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="type">int</span> ans = <span class="number">0x3f3f3f3f</span>;</span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i = <span class="number">1</span>;i&lt;=<span class="number">100</span>;i++)ans = <span class="built_in">min</span>(ans,dp[n][i]);</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%d&quot;</span>,ans);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+      
     </div>
+    <footer class="article-footer">
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-186.html" data-id="cmxfwi6up009kxb0j9c3w3y26" data-title="woj2378 架设电话线" class="article-share-link">分享</a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/blog/tags/OI/" rel="tag">OI</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/blog/tags/former-blog/" rel="tag">former blog</a></li></ul>
 
-    <div class="post__share">
-  <div class="share__head">
-    <div class="share__title">Share this Post</div>
+    </footer>
   </div>
-  <ul class="share__list list-reset">
-    <li class="share__item">
-      <a class="share__link share__twitter"
-        href="https://twitter.com/intent/tweet?text=woj2378%20%E6%9E%B6%E8%AE%BE%E7%94%B5%E8%AF%9D%E7%BA%BF&url=/blog/move-from-leanote-186"
-        onclick="window.open(this.href, 'pop-up', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;"
-        title="Share on Twitter" rel="nofollow"><i class="ion ion-logo-twitter"></i></a>
-    </li>
-    <li class="share__item">
-      <a class="share__link share__facebook"
-        href="https://www.facebook.com/sharer/sharer.php?u=/blog/move-from-leanote-186"
-        onclick="window.open(this.href, 'pop-up', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;"
-        title="Share on Facebook" rel="nofollow"><i class="ion ion-logo-facebook"></i></a>
-    </li>
-    <li class="share__item">
-      <a class="share__link share__pinterest"
-        href="http://pinterest.com/pin/create/button/?url=/blog/move-from-leanote-186&amp;media=/images/posts/OI.png&amp;description=woj2378%20%E6%9E%B6%E8%AE%BE%E7%94%B5%E8%AF%9D%E7%BA%BF"
-        onclick="window.open(this.href, 'pop-up', 'left=20,top=20,width=900,height=500,toolbar=1,resizable=0'); return false;"
-        title="Share on Pinterest" rel="nofollow"><i class="ion ion-logo-pinterest"></i></a>
-    </li>
-    <li class="share__item">
-      <a class="share__link share__linkedin"
-        href="https://www.linkedin.com/shareArticle?mini=true&url=/blog/move-from-leanote-186&title=woj2378%20%E6%9E%B6%E8%AE%BE%E7%94%B5%E8%AF%9D%E7%BA%BF&summary=&source=Haoyu%20Deng's%20page"
-        onclick="window.open(this.href, 'pop-up', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;"
-        title="Share on LinkedIn" rel="nofollow"><i class="ion ion-logo-linkedin"></i></a>
-    </li>
-  </ul>
-</div>
-
-  </article>
-</div>
-<!-- end post -->
-
-<div class="container">
-  <div class="row">
-    <div class="col col-10 col-d-12 push-d-0 push-1">
-      <div class="post__navigation animate">
   
-  <a class="post__prev" href="/blog/move-from-leanote-184">
-    <div class="prev__image">
-      <img loading="lazy" src="/images/posts/OI.png" alt="woj2378 架设电话线">
-    </div>
-    <div class="prev__box">
-      <span class="post__nav post__nav__prev">Prev post</span>
-      <h2 class="post__nav__title">bzoj1426. 收集邮票</h2>
-    </div>
-  </a>
+    
+<nav id="article-nav">
   
+    <a href="/blog/move-from-leanote-185.html" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          fhq treap
+        
+      </div>
+    </a>
+  
+  
+    <a href="/blog/move-from-leanote-184.html" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">bzoj1426. 收集邮票</div>
+    </a>
+  
+</nav>
 
   
-  <a class="post__next" href="/blog/move-from-leanote-185">
-    <div class="next__box">
-      <span class="post__nav post__nav__next">Next post</span>
-      <h2 class="post__nav__title">fhq treap</h2>
-    </div>
-    <div class="next__image">
-      <img loading="lazy" src="/images/posts/OI.png" alt="woj2378 架设电话线">
-    </div>
-  </a>
+</article>
+
+
+</section>
+        <aside id="sidebar">
   
-</div>
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/2023/" rel="tag">2023</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/2024/" rel="tag">2024</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Deployment/" rel="tag">Deployment</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/ICLR/" rel="tag">ICLR</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/JavaScript/" rel="tag">JavaScript</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/KBS/" rel="tag">KBS</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Medical-Image/" rel="tag">Medical-Image</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/NCNN/" rel="tag">NCNN</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Network-Spider/" rel="tag">Network Spider</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/OCR/" rel="tag">OCR</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/OI/" rel="tag">OI</a><span class="tag-list-count">291</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Paper/" rel="tag">Paper</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Power/" rel="tag">Power</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Python/" rel="tag">Python</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Qt/" rel="tag">Qt</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/SNN/" rel="tag">SNN</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Stm32/" rel="tag">Stm32</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Tensor-decomposition/" rel="tag">Tensor decomposition</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Tiny-Paper/" rel="tag">Tiny Paper</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Vivado/" rel="tag">Vivado</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/YOLO/" rel="tag">YOLO</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/book-reading/" rel="tag">book-reading</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/communication-principles/" rel="tag">communication-principles</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/course-note/" rel="tag">course-note</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/former-blog/" rel="tag">former blog</a><span class="tag-list-count">291</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/information-theory/" rel="tag">information-theory</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/interpretability/" rel="tag">interpretability</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/math/" rel="tag">math</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/paper-reading/" rel="tag">paper-reading</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/review/" rel="tag">review</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/super-resolution/" rel="tag">super-resolution</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/tensor-decomposition/" rel="tag">tensor-decomposition</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/verilog/" rel="tag">verilog</a><span class="tag-list-count">1</span></li></ul>
     </div>
   </div>
-</div>
 
 
-
-
-
-
-
-<!-- begin related posts -->
-<div class="container">
-  <section class="related-posts is-related animate">
-    <div class="row">
-      <div class="col col-12">
-        <div class="container__inner">
-          <div class="section__info">
-            <div class="section__head">
-              <h2 class="section__title">You may also like</h2>
-              <a class="section__link" href="/blog">
-                
-                
-                  
-                    <a href="/tags/OI" class="section__link related-tag">See all<span> OI</span> <i class="ion ion-md-arrow-forward"></i></a>
-                  
-                
-                  
-                
-              
-              </a>
-            </div>
-          </div>
-          <div class="row">
-
-          
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-
-              <div class="article col col-4 col-d-6 col-t-12">
-                <div class="article__inner">
-              
-                  
-                  <div class="image-wrap">
-                    <a class="article__image" href="/blog/move-from-leanote-293">
-                      <img loading="lazy" src="/images/posts/OI.png" alt="科研训练">
-                    </a>
-                  </div>
-                  
-              
-                  <div class="article__content">
-              
-                    
-                    <div class="article-tags__box">
-                      
-                      <a href="/tag/oi" class="article__tag">OI</a>
-                      
-                      <a href="/tag/former blog" class="article__tag">former blog</a>
-                      
-                    </div>
-                    
-              
-                    <h2 class="article__title">
-                      <a href="/blog/move-from-leanote-293">科研训练</a>
-                    </h2>
-              
-                    <p class="article__excerpt">
-                      #  寒假30篇论文计划
-- [] 1、SEWResnet
-- [] 2、Resnet
-- [] 3、Spikeformer
-- [] 4、TVConv
-- [] 5、
-                    </p>
-              
-                    <div class="article__meta">
-                      <div class="article__author-image">
-                        <img loading="lazy" src="/images/avatar.jpg" alt="Haoyu Deng">
-                      </div>
-                      <div class="article-info">
-                        <div class="article__author-name">Haoyu Deng</div>
-                        <span class="article__date"><time datetime="2022-07-11T12:09:06+00:00">11 Jul 2022</time></span>
-                      </div>
-                    </div>
-              
-                  </div>
-                </div>
-              </div>
-
-            
-                
-              
-            
-            
-            
-      
-            
-      
-            
-
-              <div class="article col col-4 col-d-6 col-t-12">
-                <div class="article__inner">
-              
-                  
-                  <div class="image-wrap">
-                    <a class="article__image" href="/blog/move-from-leanote-292">
-                      <img loading="lazy" src="/images/posts/OI.png" alt="unknown title">
-                    </a>
-                  </div>
-                  
-              
-                  <div class="article__content">
-              
-                    
-                    <div class="article-tags__box">
-                      
-                      <a href="/tag/oi" class="article__tag">OI</a>
-                      
-                      <a href="/tag/former blog" class="article__tag">former blog</a>
-                      
-                    </div>
-                    
-              
-                    <h2 class="article__title">
-                      <a href="/blog/move-from-leanote-292">unknown title</a>
-                    </h2>
-              
-                    <p class="article__excerpt">
-                      We used SOTA architecture to demonstrate that the improvement is due to the deployment of TCJA rather than a change i...
-                    </p>
-              
-                    <div class="article__meta">
-                      <div class="article__author-image">
-                        <img loading="lazy" src="/images/avatar.jpg" alt="Haoyu Deng">
-                      </div>
-                      <div class="article-info">
-                        <div class="article__author-name">Haoyu Deng</div>
-                        <span class="article__date"><time datetime="2022-04-16T15:45:11+00:00">16 Apr 2022</time></span>
-                      </div>
-                    </div>
-              
-                  </div>
-                </div>
-              </div>
-
-            
-                
-              
-            
-            
-            
-      
-            
-      
-            
-
-              <div class="article col col-4 col-d-6 col-t-12">
-                <div class="article__inner">
-              
-                  
-                  <div class="image-wrap">
-                    <a class="article__image" href="/blog/move-from-leanote-291">
-                      <img loading="lazy" src="/images/posts/OI.png" alt="一点小想法">
-                    </a>
-                  </div>
-                  
-              
-                  <div class="article__content">
-              
-                    
-                    <div class="article-tags__box">
-                      
-                      <a href="/tag/oi" class="article__tag">OI</a>
-                      
-                      <a href="/tag/former blog" class="article__tag">former blog</a>
-                      
-                    </div>
-                    
-              
-                    <h2 class="article__title">
-                      <a href="/blog/move-from-leanote-291">一点小想法</a>
-                    </h2>
-              
-                    <p class="article__excerpt">
-                      # 想法
-对于人眼来说，看东西颜色是非常重要的。天空中飘着红色带点黄色的东西，只需要瞟一眼，就可以知道那是国旗。而计算机处理图像是按照（R,G,B）分立成3个通道的方式处理的，也就是说，计算机没有把颜色作为一个整体处理，把三个通道割裂...
-                    </p>
-              
-                    <div class="article__meta">
-                      <div class="article__author-image">
-                        <img loading="lazy" src="/images/avatar.jpg" alt="Haoyu Deng">
-                      </div>
-                      <div class="article-info">
-                        <div class="article__author-name">Haoyu Deng</div>
-                        <span class="article__date"><time datetime="2022-03-08T12:00:31+00:00">08 Mar 2022</time></span>
-                      </div>
-                    </div>
-              
-                  </div>
-                </div>
-              </div>
-
-            
-                
-                  
-          </div>
-        </div>
-      </div>
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/blog/project/2024_Cell-scope.html">Cell Scope</a>
+          </li>
+        
+          <li>
+            <a href="/blog/paper/2024_PFA.html">Tensor Decomposition Based Attention Module for Spiking Neural Networks</a>
+          </li>
+        
+          <li>
+            <a href="/blog/course-note-communication-principles.html">Course Note: Communication Principles</a>
+          </li>
+        
+          <li>
+            <a href="/blog/course-note-information-therory-and-encoding.html">Course Note: Information Theory</a>
+          </li>
+        
+          <li>
+            <a href="/blog/book-reading-mathematical-methods-for-physics-chapter3.html">Book Reading: Mathematics Methods for Physics, Chapter III</a>
+          </li>
+        
+      </ul>
     </div>
-  </section>
-</div>
-<!-- end related posts -->
+  </div>
 
-
-
-
-
-
-    <!-- 
-        Bookshop components are accessed using the bookshop tag, 
-        using the same syntax as the standard Jekyll include tag.
-    -->
-    <!--bookshop-live name(page.jekyll.html) params(content_blocks=page.content_blocks page_theme=page.page_theme) context() -->
-          
-          <!--bookshop-live end-->
-
-    <div class="top" title="Top"><i class="ion ion-ios-arrow-up"></i></div>
-
-    <!-- begin footer -->
-<footer class="footer">
-  <div class="container">
-    <div class="row">
-      <div class="col col-12">
-
-        <!--bookshop-live name(social-link.jekyll.html) params() context() -->
-          
-<div class="social">
-  <ul class="social__list list-reset">
+  
     
-    <li class="social__item">
-      <a class="social__link" href="https://github.com/RisingEntropy" target="_blank" rel="noopener" aria-label="github icon"><i class="ion ion-logo-github"></i></a>
-    </li>
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/OI/">OI</a><span class="category-list-count">291</span></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Paper-Reading/">Paper Reading</a><span class="category-list-count">3</span></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Projects/">Projects</a><span class="category-list-count">6</span></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Publications/">Publications</a><span class="category-list-count">2</span></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">学习笔记</a><span class="category-list-count">5</span></li></ul>
+    </div>
+  </div>
+
+
+  
     
-  </ul>
-</div>
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/04/">四月 2024</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/03/">三月 2024</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/02/">二月 2024</a><span class="archive-list-count">3</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/01/">一月 2024</a><span class="archive-list-count">3</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/12/">十二月 2023</a><span class="archive-list-count">3</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/11/">十一月 2023</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/07/">七月 2023</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/07/">七月 2022</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/04/">四月 2022</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/03/">三月 2022</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/02/">二月 2022</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/12/">十二月 2021</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/10/">十月 2021</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/12/">十二月 2019</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/11/">十一月 2019</a><span class="archive-list-count">11</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/10/">十月 2019</a><span class="archive-list-count">20</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/09/">九月 2019</a><span class="archive-list-count">9</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/08/">八月 2019</a><span class="archive-list-count">23</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/07/">七月 2019</a><span class="archive-list-count">5</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/06/">六月 2019</a><span class="archive-list-count">5</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/05/">五月 2019</a><span class="archive-list-count">17</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/04/">四月 2019</a><span class="archive-list-count">11</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/03/">三月 2019</a><span class="archive-list-count">13</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/02/">二月 2019</a><span class="archive-list-count">21</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/01/">一月 2019</a><span class="archive-list-count">23</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/12/">十二月 2018</a><span class="archive-list-count">10</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/11/">十一月 2018</a><span class="archive-list-count">26</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/10/">十月 2018</a><span class="archive-list-count">26</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/09/">九月 2018</a><span class="archive-list-count">21</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/08/">八月 2018</a><span class="archive-list-count">26</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/07/">七月 2018</a><span class="archive-list-count">16</span></li></ul>
+    </div>
+  </div>
 
-          <!--bookshop-live end-->
-
-        <ul class="footer_nav list-reset">
-          
-          <li class="footer_nav__item">
-            <a href="/" class="footer_nav__link">Home</a>
-          </li>
-          
-          <li class="footer_nav__item">
-            <a href="/papers/" class="footer_nav__link">Publications</a>
-          </li>
-          
-          <li class="footer_nav__item">
-            <a href="/projects/" class="footer_nav__link">Projects</a>
-          </li>
-          
-          <li class="footer_nav__item">
-            <a href="/blog/" class="footer_nav__link">Blog</a>
-          </li>
-          
-          <li class="footer_nav__item">
-            <a href="/about/" class="footer_nav__link">About</a>
-          </li>
-          
-        </ul>
-
-        <div class="copyright"><p> 2024 &copy; <a href="/">Haoyu Deng</a>. Template by <a href="https://cloudcannon.com/">CloudCannon</a>.</p></div>
-
+  
+</aside>
       </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      &copy; 2026 Haoyu Deng<br>
+      Driven - <a href="https://hexo.io/" target="_blank">Hexo</a>|Theme - <a href="https://github.com/autoload/hexo-theme-auto" target="_blank">Auto</a>
     </div>
   </div>
 </footer>
-<!-- end footer -->
+    </div>
+    <nav id="mobile-nav">
+  <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/blog/" class="mobile-nav-link">Blog</a>
+  
+    <a href="/blog/archives" class="mobile-nav-link">Archives</a>
+  
+    <a href="/blog/categories" class="mobile-nav-link">Categories</a>
+  
+    <a href="/blog/tags" class="mobile-nav-link">Tags</a>
+  
+</nav>
+    
 
-    <!--
-        load the live component for CloudCannon live previews.
-    -->
-    <script>
-(function(){
-  const bookshopLiveSetup = (CloudCannon) => {
-    CloudCannon.enableEvents();
 
-    const head = document.querySelector('head');
-    const script = document.createElement('script');
-    script.src = `/_cloudcannon/bookshop-live.js`;
-    script.onload = function() {
-      window.bookshopLive = new window.BookshopLive({
-        remoteGlobals: ['/_cloudcannon/bookshop-site-data.json']
-      });
-      const updateBookshopLive = async () => {
-        const frontMatter = await CloudCannon.value();
-        const options = window.bookshopLiveOptions || {};
-        await window.bookshopLive.update({page: frontMatter}, options);
-        CloudCannon?.refreshInterface?.();
-      }
-      document.addEventListener('cloudcannon:update', updateBookshopLive);
-      updateBookshopLive();
-    }
-    head.appendChild(script);
-  }
+<script src="/blog/js/jquery-3.4.1.min.js"></script>
 
-  document.addEventListener('cloudcannon:load', function (e) {
-    bookshopLiveSetup(e.detail.CloudCannon);
-  });
-})();
-</script>
 
-    <script src="/js/scripts.js"></script>
-    <script src="/js/common.js"></script>
+<script src="/blog/js/script.js"></script>
+
+
+
+
+  </div>
 </body>
 </html>

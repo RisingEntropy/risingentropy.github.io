@@ -1,783 +1,282 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html>
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>最短路径算法 | Haoyu Deng&#39;s Blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  
+    <link rel="shortcut icon" href="/blog/favicon.ico">
+  
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  
+  
+  <link rel="alternate" href="/blog/atom.xml" title="Haoyu Deng's Blog" type="application/atom+xml">
+  
+  
+<link rel="stylesheet" href="/blog/css/style.css">
 
-  <title>最短路径算法</title>
-  <meta name='description' content='Haoyu Deng's personal page'>
-
-  <link rel="canonical" href="/blog/move-from-leanote-3">
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="最短路径算法 – Haoyu Deng's page">
-  <meta name="twitter:description" content="Floyed
-O($n^3$)
-步骤
-1.初始化，点U，V相连则dis[u][v] = w[u][v]
-若不相连则dis[u][v] = 0x7FFFFFF;
-2.
-for(int k = 1;k&amp;lt;=n;k++)//中专点放第一个
-    for(int i = 1;i&amp;lt;=n;i++)
-        for(int j = 1;j&amp;lt;=n;j++)
-            if(dis[i][j]&amp;gt;dis[i][k]+disv[j][k])//顺序反正无所谓
-                dis[i][j] = dis[i][v]+dis[j][v];
-
-若在无权图中，判断连通性，可以直接改成
-dis[i][j] = dis[i][j]||(dis[i][k]&amp;amp;&amp;amp;dis[k][j]);
-
-">
-  <meta name="twitter:image:src" content="/images/posts/OI.png">
-
-  <!-- Facebook OpenGraph -->
-  <meta property="og:title" content="最短路径算法 – Haoyu Deng's page">
-  <meta property="og:description" content="Floyed
-O($n^3$)
-步骤
-1.初始化，点U，V相连则dis[u][v] = w[u][v]
-若不相连则dis[u][v] = 0x7FFFFFF;
-2.
-for(int k = 1;k&amp;lt;=n;k++)//中专点放第一个
-    for(int i = 1;i&amp;lt;=n;i++)
-        for(int j = 1;j&amp;lt;=n;j++)
-            if(dis[i][j]&amp;gt;dis[i][k]+disv[j][k])//顺序反正无所谓
-                dis[i][j] = dis[i][v]+dis[j][v];
-
-若在无权图中，判断连通性，可以直接改成
-dis[i][j] = dis[i][j]||(dis[i][k]&amp;amp;&amp;amp;dis[k][j]);
-
-">
-  <meta property="og:image" content="/images/posts/OI.png">
-
-  <!-- Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-
-  <!-- Ionicons -->
-  <link href="https://unpkg.com/ionicons@4.5.0/dist/css/ionicons.min.css" rel="stylesheet">
-
-  <link rel="stylesheet" href="/assets/main.css">
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-  <script> 
-    MathJax = {
-      tex: {
-        inlineMath: [['$', '$']],
-        displayMath: [['$$','$$'], ['\\(','\\)'], ['\\[','\\]']],
-        processEscapes: true
-      }
-    };
-    </script>
-</head>
+<meta name="generator" content="Hexo 7.3.0"></head>
 
 <body>
-
-    
-
-    <!-- begin header -->
-<header class="c-header">
-  <div class="container">
-    <div class="row">
-      <div class="c-header__inner">
-
-        <div class="logo">
-          <a class="logo__link" href="/">
-          
-            Haoyu Deng
-          
-          </a>
-        </div>
-
-        <nav class="main-nav">
-          <div class="main-nav__box">
-
-            <div class="nav__icon-close">
-              <i class="ion ion-md-close"></i>
-            </div>
-
-            <div class="nav__title">Menu</div>
-
-              <ul class="nav__list list-reset">
-
-              
-                
-                <li class="nav__item">
-                  <a href="/" class="nav__link">Home</a>
-                </li>
-                
-              
-                
-                <li class="nav__item">
-                  <a href="/publications/" class="nav__link">Publications</a>
-                </li>
-                
-              
-                
-                <li class="nav__item">
-                  <a href="/projects/" class="nav__link">Projects</a>
-                </li>
-                
-              
-                
-                <li class="nav__item">
-                  <a href="/blog/" class="nav__link">Blog</a>
-                </li>
-                
-              
-                
-                <li class="nav__item dropdown">
-                  <span class="nav__link dropdown-toggle">Pages <i class="ion ion-ios-arrow-down arrow-down"></i></span>
-                  <div class="dropdown-menu">
-                    
-                      <a href="/about/" class="nav__link">About</a>
-                    
-                      <a href="/single_pages/" class="nav__link">Single Page Resource</a>
-                    
-                  </div>
-                </li>
-
-                
-              
-
-            </ul>
-          </div>
-
-          <!--bookshop-live name(social-link.jekyll.html) params() context() -->
-          
-<div class="social">
-  <ul class="social__list list-reset">
-    
-    <li class="social__item">
-      <a class="social__link" href="https://github.com/RisingEntropy" target="_blank" rel="noopener" aria-label="github icon"><i class="ion ion-logo-github"></i></a>
-    </li>
-    
-  </ul>
-</div>
-
-          <!--bookshop-live end-->
-        </nav>
-
-        <div class="nav-button">
-          <i class="nav__icon nav__icon-menu ion ion-md-menu"></i>
-        </div>
-
-      </div>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/blog/" id="logo">Haoyu Deng&#39;s Blog</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/blog/" id="subtitle">学习与研究笔记</a>
+        </h2>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+        
+          <a class="main-nav-link" href="/blog/">Blog</a>
+        
+          <a class="main-nav-link" href="/blog/archives">Archives</a>
+        
+          <a class="main-nav-link" href="/blog/categories">Categories</a>
+        
+          <a class="main-nav-link" href="/blog/tags">Tags</a>
+        
+      </nav>
     </div>
   </div>
 </header>
-<!-- end header -->
 
-    <div class="post-top">
-  <div class="container">
-    <div class="row">
-
-      
-      <div class="col col-6 col-d-12">
-        <div class="post-image">
-          <img loading="lazy" src="/images/posts/OI.png" alt="最短路径算法">
-        </div>
-      </div>
-      
-
-      <div class="col col-6 col-d-12">
-        <div class="post__info">
-
-          
-          <div class="post-tags">
-            
-              <a href="/tag/oi" class="post-tags__tag">OI</a>
-            
-              <a href="/tag/former blog" class="post-tags__tag">former blog</a>
-            
-          </div>
-          
-
-          <h1 class="post__title">
-            最短路径算法
-          </h1>
-
-          <div class="post__meta">
-            <div class="post__author-image">
-              <img loading="lazy" src="/images/avatar.jpg" alt="Haoyu Deng">
-            </div>
-
-            <div class="post__meta-bottom">
-              <div class="post__author">Haoyu Deng</div>
-              <time class="post__date" datetime="2018-07-24T14:02:57+00:00">24 Jul 2018</time>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
+      <div class="outer">
+        <section id="main"><article id="post-move-from-leanote-3" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/blog/move-from-leanote-3.html" class="article-date">
+  <time class="dt-published" datetime="2018-07-24T06:02:57.000Z" itemprop="datePublished">2018-07-24</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/blog/categories/OI/">OI</a>
   </div>
-</div>
 
-<!-- begin post -->
-<div class="container animate">
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      最短路径算法
+    </h1>
+  
 
-  <article class="post">
-
-    <div class="post__content">
-      <h1 id="floyed">Floyed</h1>
-<p>O($n^3$)
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h1>Floyed</h1>
+<p>O(<eq><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>n</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">n^3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span></eq>)
 步骤
 1.初始化，点U，V相连则dis[u][v] = w[u][v]
 若不相连则dis[u][v] = 0x7FFFFFF;
 2.</p>
-<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">k</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span><span class="n">k</span><span class="o">&lt;=</span><span class="n">n</span><span class="p">;</span><span class="n">k</span><span class="o">++</span><span class="p">)</span><span class="c1">//中专点放第一个</span>
-    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span><span class="n">i</span><span class="o">&lt;=</span><span class="n">n</span><span class="p">;</span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
-        <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span><span class="n">j</span><span class="o">&lt;=</span><span class="n">n</span><span class="p">;</span><span class="n">j</span><span class="o">++</span><span class="p">)</span>
-            <span class="k">if</span><span class="p">(</span><span class="n">dis</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span><span class="o">&gt;</span><span class="n">dis</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">k</span><span class="p">]</span><span class="o">+</span><span class="n">disv</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">k</span><span class="p">])</span><span class="c1">//顺序反正无所谓</span>
-                <span class="n">dis</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">dis</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">v</span><span class="p">]</span><span class="o">+</span><span class="n">dis</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">v</span><span class="p">];</span>
-</code></pre></div></div>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="keyword">for</span>(<span class="type">int</span> k = <span class="number">1</span>;k&lt;=n;k++)<span class="comment">//中专点放第一个</span></span><br><span class="line">    <span class="keyword">for</span>(<span class="type">int</span> i = <span class="number">1</span>;i&lt;=n;i++)</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span> j = <span class="number">1</span>;j&lt;=n;j++)</span><br><span class="line">            <span class="keyword">if</span>(dis[i][j]&gt;dis[i][k]+disv[j][k])<span class="comment">//顺序反正无所谓</span></span><br><span class="line">                dis[i][j] = dis[i][v]+dis[j][v];</span><br></pre></td></tr></table></figure>
 <p>若在无权图中，判断连通性，可以直接改成</p>
-<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dis</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">dis</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span><span class="o">||</span><span class="p">(</span><span class="n">dis</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">k</span><span class="p">]</span><span class="o">&amp;&amp;</span><span class="n">dis</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">j</span><span class="p">]);</span>
-</code></pre></div></div>
-
-<h1 id="dijkstra">Dijkstra</h1>
-<p>O($n^2$)
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line">dis[i][j] = dis[i][j]||(dis[i][k]&amp;&amp;dis[k][j]);</span><br></pre></td></tr></table></figure>
+<h1>Dijkstra</h1>
+<p>O(<eq><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>n</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">n^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></eq>)
 单源最短路径算法(计算起点只有一个的情况)，不能处理负边权的情况
 描述
 设起点为s，dis[v]表示s到v的最短路径，rep[v]为v的前驱节点，用于输出路径
-A.初始化：dis[v] = $\infty$(v!=s);dis[s] = 0;pre[s] = 0;
+A.初始化：dis[v] = <eq><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">\infty</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord">∞</span></span></span></span></eq>(v!=s);dis[s] = 0;pre[s] = 0;
 B.for(int i = 1;i&lt;=n;i++){
-    1.在没有访问过的点中找一个顶点u使得dis[u]是最小的
-    2.u标记为已确定的最短路径
-    3.for与u相连的每个未确定最短路径的顶点v</p>
-<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">if</span><span class="p">(</span><span class="n">dis</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">+</span><span class="n">w</span><span class="p">[</span><span class="n">u</span><span class="p">][</span><span class="n">v</span><span class="p">]</span><span class="o">&lt;</span><span class="n">dis</span><span class="p">[</span><span class="n">v</span><span class="p">]){</span>
-        <span class="n">dis</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">dis</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">+</span><span class="n">w</span><span class="p">[</span><span class="n">u</span><span class="p">][</span><span class="n">v</span><span class="p">];</span><span class="c1">//dis[v] = min(dis[v],dis[u]+w[u][v]);</span>
-        <span class="n">pre</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">u</span><span class="p">;</span>
-    <span class="p">}</span>
-</code></pre></div></div>
+1.在没有访问过的点中找一个顶点u使得dis[u]是最小的
+2.u标记为已确定的最短路径
+3.for与u相连的每个未确定最短路径的顶点v</p>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span>(dis[u]+w[u][v]&lt;dis[v])&#123;</span><br><span class="line">    dis[v] = dis[u]+w[u][v];<span class="comment">//dis[v] = min(dis[v],dis[u]+w[u][v]);</span></span><br><span class="line">    pre[v] = u;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 <p>}
 个人认为迪斯特拉算法本质就是贪心+动规。每次都走最短的路径，在判断最短路径和之前的走法的最大最小距离，从而得到最优解。好暴力</p>
-<h1 id="链式前向星遍历">链式前向星遍历</h1>
+<h1>链式前向星遍历</h1>
 <p>就是用数组模拟链表，提高效率
 参考程序:</p>
-<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">struct</span> <span class="nc">Edge</span><span class="p">{</span>
-    <span class="kt">int</span> <span class="n">next</span><span class="p">;</span><span class="c1">//下一条边的编号</span>
-    <span class="kt">int</span> <span class="n">to</span><span class="p">;</span><span class="c1">//这条边到达的点</span>
-    <span class="kt">int</span> <span class="n">dis</span><span class="p">;</span><span class="c1">//这条边的长度</span>
-<span class="p">}</span><span class="n">edges</span><span class="p">[</span><span class="n">N</span><span class="p">];</span>
-<span class="kt">int</span> <span class="n">head</span><span class="p">[</span><span class="n">N</span><span class="p">],</span><span class="n">num_edge</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">u</span><span class="p">,</span><span class="n">v</span><span class="p">,</span><span class="n">d</span><span class="p">;</span>
-<span class="kt">void</span> <span class="nf">add_edge</span><span class="p">(</span><span class="kt">int</span> <span class="n">from</span><span class="p">,</span><span class="kt">int</span> <span class="n">to</span><span class="p">,</span><span class="kt">int</span> <span class="n">dis</span><span class="p">){</span>
-    <span class="n">edge</span><span class="p">[</span><span class="o">++</span><span class="n">num_edge</span><span class="p">].</span><span class="n">next</span> <span class="o">=</span> <span class="n">head</span><span class="p">[</span><span class="n">from</span><span class="p">];</span><span class="c1">//head数组储存的是上一个终点为from的节点</span>
-    <span class="n">edge</span><span class="p">[</span><span class="n">num_edge</span><span class="p">].</span><span class="n">to</span> <span class="o">=</span> <span class="n">to</span><span class="p">;</span>
-    <span class="n">edge</span><span class="p">[</span><span class="n">num_edge</span><span class="p">].</span><span class="n">dis</span> <span class="o">=</span> <span class="n">dis</span><span class="p">;</span>
-    <span class="n">head</span><span class="p">[</span><span class="n">from</span><span class="p">]</span> <span class="o">=</span> <span class="n">num_edge</span><span class="p">;</span><span class="c1">//把当前节点的位置放进去方便下一个连接到此节点的节点访问</span>
-<span class="p">}</span>
-</code></pre></div></div>
-<p><img src="https://cdn.risingentropy.top/images/posts/b5856f3ab644131fe002326.png" alt="朱老讲义" /></p>
-
-<p><img src="https://cdn.risingentropy.top/images/posts/b5856f3ab644131fe002326.png" alt="untitled" /></p>
-
-<p><img src="https://cdn.risingentropy.top/images/posts/b5856f3ab644131fe002326.png" alt="untitled" />
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="keyword">struct</span> <span class="title class_">Edge</span>&#123;</span><br><span class="line">    <span class="type">int</span> next;<span class="comment">//下一条边的编号</span></span><br><span class="line">    <span class="type">int</span> to;<span class="comment">//这条边到达的点</span></span><br><span class="line">    <span class="type">int</span> dis;<span class="comment">//这条边的长度</span></span><br><span class="line">&#125;edges[N];</span><br><span class="line"><span class="type">int</span> head[N],num_edge,n,m,u,v,d;</span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">add_edge</span><span class="params">(<span class="type">int</span> from,<span class="type">int</span> to,<span class="type">int</span> dis)</span></span>&#123;</span><br><span class="line">    edge[++num_edge].next = head[from];<span class="comment">//head数组储存的是上一个终点为from的节点</span></span><br><span class="line">    edge[num_edge].to = to;</span><br><span class="line">    edge[num_edge].dis = dis;</span><br><span class="line">    head[from] = num_edge;<span class="comment">//把当前节点的位置放进去方便下一个连接到此节点的节点访问</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p><img src="https://cdn.risingentropy.top/images/posts/b5856f3ab644131fe002326.png" alt="朱老讲义"></p>
+<p><img src="https://cdn.risingentropy.top/images/posts/b5856f3ab644131fe002326.png" alt="untitled"></p>
+<p><img src="https://cdn.risingentropy.top/images/posts/b5856f3ab644131fe002326.png" alt="untitled">
 遍历从1开始的所有边：</p>
-<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="n">head</span><span class="p">[</span><span class="mi">1</span><span class="p">];</span><span class="n">i</span><span class="o">!=</span><span class="mi">0</span><span class="p">;</span><span class="n">i</span><span class="o">=</span><span class="n">edge</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">next</span><span class="p">){</span>
-    <span class="c1">//do something</span>
-<span class="p">}</span>
-</code></pre></div></div>
-<h1 id="ford福特算法">Ford福特算法</h1>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="keyword">for</span>(<span class="type">int</span> i = head[<span class="number">1</span>];i!=<span class="number">0</span>;i=edge[i].next)&#123;</span><br><span class="line">    <span class="comment">//do something</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h1>Ford福特算法</h1>
 <p>单源最短路径算法，可以处理负边权的情况，<strong>但不能处理存在负权回路的情况</strong>
 时间复杂度O(NE)N是顶点数，E是边数
 算法实现:
 1.设s为起点，dis[s]即为s到v的最短距离，pre[v]为v的前驱，w[j]是边j的长度，<strong>且j连接u，v</strong>
-2.初始化：dis[s] = 0,dis[v]=$\infty$(v!=s),pre[s]=0
+2.初始化：dis[s] = 0,dis[v]=<eq><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">\infty</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord">∞</span></span></span></span></eq>(v!=s),pre[s]=0
 看洛谷讲义</p>
-
 <p>判断负权回路</p>
-<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span><span class="err">每条边</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="n">v</span><span class="p">)</span>
-    <span class="k">if</span><span class="p">(</span><span class="n">dis</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">+</span><span class="n">w</span><span class="o">&lt;</span><span class="n">dis</span><span class="p">[</span><span class="n">v</span><span class="p">])</span><span class="k">return</span> <span class="nb">false</span><span class="p">;</span>
-</code></pre></div></div>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="keyword">for</span>每条边(i,v)</span><br><span class="line">    <span class="keyword">if</span>(dis[u]+w&lt;dis[v])<span class="keyword">return</span> <span class="literal">false</span>;</span><br></pre></td></tr></table></figure>
 <p>若规定每条边都只走一次，就可以求出负权回路最短路径，bool数组mark一下嘛</p>
-
-<h1 id="spfa算法">SPFA算法</h1>
+<h1>SPFA算法</h1>
 <p>时间复杂度O(kE)k为常数，平均值2
 思想：
 初始时将起点入队，每次从队列中取出一个元素，并对所有与它相邻的点进行修改，若某个相邻的点修改成功，则将其入队，直到队列为空。</p>
-
 <p>实现：
-1dis[i]记录s到i的最路径,w[i][j]记录连接i、j的边的长度,pre[v]记录前驱</p>
-<ol>
-  <li>queue表示队列，head、tail指针
-3.布尔数组exist[1…n]记录一个点是否在队列中
+1dis[i]记录s到i的最路径,w[i][j]记录连接i、j的边的长度,pre[v]记录前驱
+2. queue表示队列，head、tail指针
+3.布尔数组exist[1...n]记录一个点是否在队列中
 4.初始化dis[s] = 0;head = 0;tail = 1;exist[s]=true
-5.
-    <div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">do</span><span class="p">{</span>
- <span class="mf">1.</span><span class="err">头指针向下移，去除点</span><span class="n">u</span>
- <span class="mf">2.</span><span class="n">exit</span><span class="p">[</span><span class="n">u</span><span class="p">]</span> <span class="o">=</span> <span class="nb">false</span><span class="p">;</span><span class="c1">//即已经取出了队列</span>
- <span class="mf">3.</span><span class="k">for</span><span class="err">与</span><span class="n">u</span><span class="err">相连的所有点</span><span class="n">v</span><span class="c1">//不要枚举所有点，数组模拟领接表储存</span>
- <span class="k">if</span><span class="p">(</span><span class="n">dis</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">&gt;</span><span class="n">dis</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">+</span><span class="n">w</span><span class="p">[</span><span class="n">u</span><span class="p">][</span><span class="n">v</span><span class="p">]){</span>
-     <span class="n">dis</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">dis</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">+</span><span class="n">w</span><span class="p">[</span><span class="n">u</span><span class="p">][</span><span class="n">v</span><span class="p">];</span>
-     <span class="n">pre</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">u</span><span class="p">;</span>
-     <span class="k">if</span><span class="p">(</span><span class="o">!</span><span class="n">exist</span><span class="p">[</span><span class="n">v</span><span class="p">]){</span><span class="c1">//队列中不存在点v，v入队。因为v可以入队多次，与bfs相似而不同.其实可以直接改成true不管他，反正无所谓</span>
-     <span class="err">入队点</span><span class="n">v</span>
-     <span class="n">exist</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span>
-        
-     <span class="p">}</span>
- <span class="p">}</span>
-<span class="p">}</span><span class="k">while</span><span class="p">(</span><span class="n">head</span><span class="o">&lt;</span><span class="n">tail</span><span class="p">);</span>
-</code></pre></div>    </div>
-    <p>判断负环
+5.</p>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="keyword">do</span>&#123;</span><br><span class="line">    <span class="number">1.</span>头指针向下移，去除点u</span><br><span class="line">    <span class="number">2.</span>exit[u] = <span class="literal">false</span>;<span class="comment">//即已经取出了队列</span></span><br><span class="line">    <span class="number">3.f</span><span class="keyword">or</span>与u相连的所有点v<span class="comment">//不要枚举所有点，数组模拟领接表储存</span></span><br><span class="line">    <span class="keyword">if</span>(dis[v]&gt;dis[u]+w[u][v])&#123;</span><br><span class="line">        dis[v] = dis[u]+w[u][v];</span><br><span class="line">        pre[v] = u;</span><br><span class="line">        <span class="keyword">if</span>(!exist[v])&#123;<span class="comment">//队列中不存在点v，v入队。因为v可以入队多次，与bfs相似而不同.其实可以直接改成true不管他，反正无所谓</span></span><br><span class="line">        入队点v</span><br><span class="line">        exist[v] = <span class="literal">true</span>;</span><br><span class="line">        </span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;<span class="keyword">while</span>(head&lt;tail);</span><br></pre></td></tr></table></figure>
+<p>判断负环
 若一个点进队的次数超过n次，则存在负环！</p>
-    <h1 id="输出最短路径算法中用prex记录">输出最短路径(算法中用pre[x]记录)</h1>
-    <p>递归解决，pre[x]在之前的的数组</p>
-    <div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">void</span> <span class="nf">print</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">){</span>
- <span class="k">if</span><span class="p">(</span><span class="n">pre</span><span class="p">[</span><span class="n">a</span><span class="p">][</span><span class="n">x</span><span class="p">]</span><span class="o">==</span><span class="mi">0</span><span class="p">)</span><span class="k">return</span><span class="p">;</span>
- <span class="n">print</span><span class="p">(</span><span class="n">pre</span><span class="p">[</span><span class="n">a</span><span class="p">][</span><span class="n">x</span><span class="p">]);</span>
- <span class="n">cout</span><span class="o">&lt;&lt;</span><span class="s">"-&gt;"</span><span class="o">&lt;&lt;</span><span class="n">x</span><span class="p">;</span>
-<span class="p">}</span>
-</code></pre></div>    </div>
-  </li>
-</ol>
-
+<h1>输出最短路径(算法中用pre[x]记录)</h1>
+<p>递归解决，pre[x]在之前的的数组</p>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">print</span><span class="params">(<span class="type">int</span> x)</span></span>&#123;</span><br><span class="line">    <span class="keyword">if</span>(pre[a][x]==<span class="number">0</span>)<span class="keyword">return</span>;</span><br><span class="line">    <span class="built_in">print</span>(pre[a][x]);</span><br><span class="line">    cout&lt;&lt;<span class="string">&quot;-&gt;&quot;</span>&lt;&lt;x;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 <p>在主程序中先输出起点s，再，print(end);//因为它是倒着来的</p>
-<h1 id="图的连通性">图的连通性</h1>
+<h1>图的连通性</h1>
 <p>其实就是改一下,判断距离改成bool判断连同就行</p>
 
-
+      
     </div>
+    <footer class="article-footer">
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-3.html" data-id="cmxfwi6wz00jwxb0j9fdi7kck" data-title="最短路径算法" class="article-share-link">分享</a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/blog/tags/OI/" rel="tag">OI</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/blog/tags/former-blog/" rel="tag">former blog</a></li></ul>
 
-    <div class="post__share">
-  <div class="share__head">
-    <div class="share__title">Share this Post</div>
+    </footer>
   </div>
-  <ul class="share__list list-reset">
-    <li class="share__item">
-      <a class="share__link share__twitter"
-        href="https://twitter.com/intent/tweet?text=%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E7%AE%97%E6%B3%95&url=/blog/move-from-leanote-3"
-        onclick="window.open(this.href, 'pop-up', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;"
-        title="Share on Twitter" rel="nofollow"><i class="ion ion-logo-twitter"></i></a>
-    </li>
-    <li class="share__item">
-      <a class="share__link share__facebook"
-        href="https://www.facebook.com/sharer/sharer.php?u=/blog/move-from-leanote-3"
-        onclick="window.open(this.href, 'pop-up', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;"
-        title="Share on Facebook" rel="nofollow"><i class="ion ion-logo-facebook"></i></a>
-    </li>
-    <li class="share__item">
-      <a class="share__link share__pinterest"
-        href="http://pinterest.com/pin/create/button/?url=/blog/move-from-leanote-3&amp;media=/images/posts/OI.png&amp;description=%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E7%AE%97%E6%B3%95"
-        onclick="window.open(this.href, 'pop-up', 'left=20,top=20,width=900,height=500,toolbar=1,resizable=0'); return false;"
-        title="Share on Pinterest" rel="nofollow"><i class="ion ion-logo-pinterest"></i></a>
-    </li>
-    <li class="share__item">
-      <a class="share__link share__linkedin"
-        href="https://www.linkedin.com/shareArticle?mini=true&url=/blog/move-from-leanote-3&title=%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E7%AE%97%E6%B3%95&summary=&source=Haoyu%20Deng's%20page"
-        onclick="window.open(this.href, 'pop-up', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;"
-        title="Share on LinkedIn" rel="nofollow"><i class="ion ion-logo-linkedin"></i></a>
-    </li>
-  </ul>
-</div>
-
-  </article>
-</div>
-<!-- end post -->
-
-<div class="container">
-  <div class="row">
-    <div class="col col-10 col-d-12 push-d-0 push-1">
-      <div class="post__navigation animate">
   
-  <a class="post__prev" href="/blog/move-from-leanote-2">
-    <div class="prev__image">
-      <img loading="lazy" src="/images/posts/OI.png" alt="最短路径算法">
-    </div>
-    <div class="prev__box">
-      <span class="post__nav post__nav__prev">Prev post</span>
-      <h2 class="post__nav__title">图的学习</h2>
-    </div>
-  </a>
+    
+<nav id="article-nav">
   
+    <a href="/blog/move-from-leanote-6.html" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          搜索与位运算
+        
+      </div>
+    </a>
+  
+  
+    <a href="/blog/move-from-leanote-2.html" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">图的学习</div>
+    </a>
+  
+</nav>
 
   
-  <a class="post__next" href="/blog/move-from-leanote-6">
-    <div class="next__box">
-      <span class="post__nav post__nav__next">Next post</span>
-      <h2 class="post__nav__title">搜索与位运算</h2>
-    </div>
-    <div class="next__image">
-      <img loading="lazy" src="/images/posts/OI.png" alt="最短路径算法">
-    </div>
-  </a>
+</article>
+
+
+</section>
+        <aside id="sidebar">
   
-</div>
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/2023/" rel="tag">2023</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/2024/" rel="tag">2024</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Deployment/" rel="tag">Deployment</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/ICLR/" rel="tag">ICLR</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/JavaScript/" rel="tag">JavaScript</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/KBS/" rel="tag">KBS</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Medical-Image/" rel="tag">Medical-Image</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/NCNN/" rel="tag">NCNN</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Network-Spider/" rel="tag">Network Spider</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/OCR/" rel="tag">OCR</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/OI/" rel="tag">OI</a><span class="tag-list-count">291</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Paper/" rel="tag">Paper</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Power/" rel="tag">Power</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Python/" rel="tag">Python</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Qt/" rel="tag">Qt</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/SNN/" rel="tag">SNN</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Stm32/" rel="tag">Stm32</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Tensor-decomposition/" rel="tag">Tensor decomposition</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Tiny-Paper/" rel="tag">Tiny Paper</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/Vivado/" rel="tag">Vivado</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/YOLO/" rel="tag">YOLO</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/book-reading/" rel="tag">book-reading</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/communication-principles/" rel="tag">communication-principles</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/course-note/" rel="tag">course-note</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/former-blog/" rel="tag">former blog</a><span class="tag-list-count">291</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/information-theory/" rel="tag">information-theory</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/interpretability/" rel="tag">interpretability</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/math/" rel="tag">math</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/paper-reading/" rel="tag">paper-reading</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/review/" rel="tag">review</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/super-resolution/" rel="tag">super-resolution</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/tensor-decomposition/" rel="tag">tensor-decomposition</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/blog/tags/verilog/" rel="tag">verilog</a><span class="tag-list-count">1</span></li></ul>
     </div>
   </div>
-</div>
 
 
-
-
-
-
-
-<!-- begin related posts -->
-<div class="container">
-  <section class="related-posts is-related animate">
-    <div class="row">
-      <div class="col col-12">
-        <div class="container__inner">
-          <div class="section__info">
-            <div class="section__head">
-              <h2 class="section__title">You may also like</h2>
-              <a class="section__link" href="/blog">
-                
-                
-                  
-                    <a href="/tags/OI" class="section__link related-tag">See all<span> OI</span> <i class="ion ion-md-arrow-forward"></i></a>
-                  
-                
-                  
-                
-              
-              </a>
-            </div>
-          </div>
-          <div class="row">
-
-          
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-            
-            
-            
-      
-            
-      
-            
-
-              <div class="article col col-4 col-d-6 col-t-12">
-                <div class="article__inner">
-              
-                  
-                  <div class="image-wrap">
-                    <a class="article__image" href="/blog/move-from-leanote-293">
-                      <img loading="lazy" src="/images/posts/OI.png" alt="科研训练">
-                    </a>
-                  </div>
-                  
-              
-                  <div class="article__content">
-              
-                    
-                    <div class="article-tags__box">
-                      
-                      <a href="/tag/oi" class="article__tag">OI</a>
-                      
-                      <a href="/tag/former blog" class="article__tag">former blog</a>
-                      
-                    </div>
-                    
-              
-                    <h2 class="article__title">
-                      <a href="/blog/move-from-leanote-293">科研训练</a>
-                    </h2>
-              
-                    <p class="article__excerpt">
-                      #  寒假30篇论文计划
-- [] 1、SEWResnet
-- [] 2、Resnet
-- [] 3、Spikeformer
-- [] 4、TVConv
-- [] 5、
-                    </p>
-              
-                    <div class="article__meta">
-                      <div class="article__author-image">
-                        <img loading="lazy" src="/images/avatar.jpg" alt="Haoyu Deng">
-                      </div>
-                      <div class="article-info">
-                        <div class="article__author-name">Haoyu Deng</div>
-                        <span class="article__date"><time datetime="2022-07-11T12:09:06+00:00">11 Jul 2022</time></span>
-                      </div>
-                    </div>
-              
-                  </div>
-                </div>
-              </div>
-
-            
-                
-              
-            
-            
-            
-      
-            
-      
-            
-
-              <div class="article col col-4 col-d-6 col-t-12">
-                <div class="article__inner">
-              
-                  
-                  <div class="image-wrap">
-                    <a class="article__image" href="/blog/move-from-leanote-292">
-                      <img loading="lazy" src="/images/posts/OI.png" alt="unknown title">
-                    </a>
-                  </div>
-                  
-              
-                  <div class="article__content">
-              
-                    
-                    <div class="article-tags__box">
-                      
-                      <a href="/tag/oi" class="article__tag">OI</a>
-                      
-                      <a href="/tag/former blog" class="article__tag">former blog</a>
-                      
-                    </div>
-                    
-              
-                    <h2 class="article__title">
-                      <a href="/blog/move-from-leanote-292">unknown title</a>
-                    </h2>
-              
-                    <p class="article__excerpt">
-                      We used SOTA architecture to demonstrate that the improvement is due to the deployment of TCJA rather than a change i...
-                    </p>
-              
-                    <div class="article__meta">
-                      <div class="article__author-image">
-                        <img loading="lazy" src="/images/avatar.jpg" alt="Haoyu Deng">
-                      </div>
-                      <div class="article-info">
-                        <div class="article__author-name">Haoyu Deng</div>
-                        <span class="article__date"><time datetime="2022-04-16T15:45:11+00:00">16 Apr 2022</time></span>
-                      </div>
-                    </div>
-              
-                  </div>
-                </div>
-              </div>
-
-            
-                
-              
-            
-            
-            
-      
-            
-      
-            
-
-              <div class="article col col-4 col-d-6 col-t-12">
-                <div class="article__inner">
-              
-                  
-                  <div class="image-wrap">
-                    <a class="article__image" href="/blog/move-from-leanote-291">
-                      <img loading="lazy" src="/images/posts/OI.png" alt="一点小想法">
-                    </a>
-                  </div>
-                  
-              
-                  <div class="article__content">
-              
-                    
-                    <div class="article-tags__box">
-                      
-                      <a href="/tag/oi" class="article__tag">OI</a>
-                      
-                      <a href="/tag/former blog" class="article__tag">former blog</a>
-                      
-                    </div>
-                    
-              
-                    <h2 class="article__title">
-                      <a href="/blog/move-from-leanote-291">一点小想法</a>
-                    </h2>
-              
-                    <p class="article__excerpt">
-                      # 想法
-对于人眼来说，看东西颜色是非常重要的。天空中飘着红色带点黄色的东西，只需要瞟一眼，就可以知道那是国旗。而计算机处理图像是按照（R,G,B）分立成3个通道的方式处理的，也就是说，计算机没有把颜色作为一个整体处理，把三个通道割裂...
-                    </p>
-              
-                    <div class="article__meta">
-                      <div class="article__author-image">
-                        <img loading="lazy" src="/images/avatar.jpg" alt="Haoyu Deng">
-                      </div>
-                      <div class="article-info">
-                        <div class="article__author-name">Haoyu Deng</div>
-                        <span class="article__date"><time datetime="2022-03-08T12:00:31+00:00">08 Mar 2022</time></span>
-                      </div>
-                    </div>
-              
-                  </div>
-                </div>
-              </div>
-
-            
-                
-                  
-          </div>
-        </div>
-      </div>
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/blog/project/2024_Cell-scope.html">Cell Scope</a>
+          </li>
+        
+          <li>
+            <a href="/blog/paper/2024_PFA.html">Tensor Decomposition Based Attention Module for Spiking Neural Networks</a>
+          </li>
+        
+          <li>
+            <a href="/blog/course-note-communication-principles.html">Course Note: Communication Principles</a>
+          </li>
+        
+          <li>
+            <a href="/blog/course-note-information-therory-and-encoding.html">Course Note: Information Theory</a>
+          </li>
+        
+          <li>
+            <a href="/blog/book-reading-mathematical-methods-for-physics-chapter3.html">Book Reading: Mathematics Methods for Physics, Chapter III</a>
+          </li>
+        
+      </ul>
     </div>
-  </section>
-</div>
-<!-- end related posts -->
+  </div>
 
-
-
-
-
-
-    <!-- 
-        Bookshop components are accessed using the bookshop tag, 
-        using the same syntax as the standard Jekyll include tag.
-    -->
-    <!--bookshop-live name(page.jekyll.html) params(content_blocks=page.content_blocks page_theme=page.page_theme) context() -->
-          
-          <!--bookshop-live end-->
-
-    <div class="top" title="Top"><i class="ion ion-ios-arrow-up"></i></div>
-
-    <!-- begin footer -->
-<footer class="footer">
-  <div class="container">
-    <div class="row">
-      <div class="col col-12">
-
-        <!--bookshop-live name(social-link.jekyll.html) params() context() -->
-          
-<div class="social">
-  <ul class="social__list list-reset">
+  
     
-    <li class="social__item">
-      <a class="social__link" href="https://github.com/RisingEntropy" target="_blank" rel="noopener" aria-label="github icon"><i class="ion ion-logo-github"></i></a>
-    </li>
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/OI/">OI</a><span class="category-list-count">291</span></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Paper-Reading/">Paper Reading</a><span class="category-list-count">3</span></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Projects/">Projects</a><span class="category-list-count">6</span></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Publications/">Publications</a><span class="category-list-count">2</span></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">学习笔记</a><span class="category-list-count">5</span></li></ul>
+    </div>
+  </div>
+
+
+  
     
-  </ul>
-</div>
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/04/">四月 2024</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/03/">三月 2024</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/02/">二月 2024</a><span class="archive-list-count">3</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/01/">一月 2024</a><span class="archive-list-count">3</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/12/">十二月 2023</a><span class="archive-list-count">3</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/11/">十一月 2023</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/07/">七月 2023</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/07/">七月 2022</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/04/">四月 2022</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/03/">三月 2022</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/02/">二月 2022</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/12/">十二月 2021</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/10/">十月 2021</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/12/">十二月 2019</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/11/">十一月 2019</a><span class="archive-list-count">11</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/10/">十月 2019</a><span class="archive-list-count">20</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/09/">九月 2019</a><span class="archive-list-count">9</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/08/">八月 2019</a><span class="archive-list-count">23</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/07/">七月 2019</a><span class="archive-list-count">5</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/06/">六月 2019</a><span class="archive-list-count">5</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/05/">五月 2019</a><span class="archive-list-count">17</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/04/">四月 2019</a><span class="archive-list-count">11</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/03/">三月 2019</a><span class="archive-list-count">13</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/02/">二月 2019</a><span class="archive-list-count">21</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/01/">一月 2019</a><span class="archive-list-count">23</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/12/">十二月 2018</a><span class="archive-list-count">10</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/11/">十一月 2018</a><span class="archive-list-count">26</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/10/">十月 2018</a><span class="archive-list-count">26</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/09/">九月 2018</a><span class="archive-list-count">21</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/08/">八月 2018</a><span class="archive-list-count">26</span></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/07/">七月 2018</a><span class="archive-list-count">16</span></li></ul>
+    </div>
+  </div>
 
-          <!--bookshop-live end-->
-
-        <ul class="footer_nav list-reset">
-          
-          <li class="footer_nav__item">
-            <a href="/" class="footer_nav__link">Home</a>
-          </li>
-          
-          <li class="footer_nav__item">
-            <a href="/papers/" class="footer_nav__link">Publications</a>
-          </li>
-          
-          <li class="footer_nav__item">
-            <a href="/projects/" class="footer_nav__link">Projects</a>
-          </li>
-          
-          <li class="footer_nav__item">
-            <a href="/blog/" class="footer_nav__link">Blog</a>
-          </li>
-          
-          <li class="footer_nav__item">
-            <a href="/about/" class="footer_nav__link">About</a>
-          </li>
-          
-        </ul>
-
-        <div class="copyright"><p> 2024 &copy; <a href="/">Haoyu Deng</a>. Template by <a href="https://cloudcannon.com/">CloudCannon</a>.</p></div>
-
+  
+</aside>
       </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      &copy; 2026 Haoyu Deng<br>
+      Driven - <a href="https://hexo.io/" target="_blank">Hexo</a>|Theme - <a href="https://github.com/autoload/hexo-theme-auto" target="_blank">Auto</a>
     </div>
   </div>
 </footer>
-<!-- end footer -->
+    </div>
+    <nav id="mobile-nav">
+  <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/blog/" class="mobile-nav-link">Blog</a>
+  
+    <a href="/blog/archives" class="mobile-nav-link">Archives</a>
+  
+    <a href="/blog/categories" class="mobile-nav-link">Categories</a>
+  
+    <a href="/blog/tags" class="mobile-nav-link">Tags</a>
+  
+</nav>
+    
 
-    <!--
-        load the live component for CloudCannon live previews.
-    -->
-    <script>
-(function(){
-  const bookshopLiveSetup = (CloudCannon) => {
-    CloudCannon.enableEvents();
 
-    const head = document.querySelector('head');
-    const script = document.createElement('script');
-    script.src = `/_cloudcannon/bookshop-live.js`;
-    script.onload = function() {
-      window.bookshopLive = new window.BookshopLive({
-        remoteGlobals: ['/_cloudcannon/bookshop-site-data.json']
-      });
-      const updateBookshopLive = async () => {
-        const frontMatter = await CloudCannon.value();
-        const options = window.bookshopLiveOptions || {};
-        await window.bookshopLive.update({page: frontMatter}, options);
-        CloudCannon?.refreshInterface?.();
-      }
-      document.addEventListener('cloudcannon:update', updateBookshopLive);
-      updateBookshopLive();
-    }
-    head.appendChild(script);
-  }
+<script src="/blog/js/jquery-3.4.1.min.js"></script>
 
-  document.addEventListener('cloudcannon:load', function (e) {
-    bookshopLiveSetup(e.detail.CloudCannon);
-  });
-})();
-</script>
 
-    <script src="/js/scripts.js"></script>
-    <script src="/js/common.js"></script>
+<script src="/blog/js/script.js"></script>
+
+
+
+
+  </div>
 </body>
 </html>
