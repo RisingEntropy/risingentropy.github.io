@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Haoyu Deng</title>
+  <meta name="description" content="Haoyu Deng — homepage. Computer vision, deep learning, spiking neural networks and embedded systems.">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="alternate" type="application/atom+xml" title="Blog" href="/blog/atom.xml">
+  <style>
+    :root {
+      --bg: #fbfaf7;
+      --fg: #1f2328;
+      --muted: #5f6670;
+      --line: #e4e1da;
+      --accent: #b4532a;
+      --card: #ffffff;
+      --tag-bg: #f3eee6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #16181c;
+        --fg: #e6e6e3;
+        --muted: #9aa1aa;
+        --line: #2c3036;
+        --accent: #e88a5c;
+        --card: #1d2025;
+        --tag-bg: #262a30;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    header.top {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    header.top .inner {
+      max-width: 1080px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    header.top .name { font-weight: 650; color: var(--fg); letter-spacing: .2px; white-space: nowrap; }
+    header.top nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 15px; }
+    header.top nav a { color: var(--muted); }
+    header.top nav a:hover { color: var(--accent); text-decoration: none; }
+
+    .layout {
+      max-width: 1080px; margin: 0 auto; padding: 40px 24px 64px;
+      display: grid; grid-template-columns: 260px 1fr; gap: 56px;
+    }
+    aside.profile { position: sticky; top: 88px; align-self: start; }
+    aside.profile img {
+      width: 100%; max-width: 240px; aspect-ratio: 4 / 5; object-fit: cover;
+      border-radius: 10px; display: block;
+    }
+    aside.profile h1 { font-size: 26px; margin: 18px 0 2px; line-height: 1.25; }
+    aside.profile .cn { color: var(--muted); font-size: 17px; font-weight: 400; }
+    aside.profile .role { color: var(--muted); margin: 6px 0 16px; font-size: 15px; }
+    aside.profile ul { list-style: none; padding: 0; margin: 0; font-size: 15px; }
+    aside.profile li { margin: 6px 0; display: flex; align-items: center; gap: 10px; }
+    aside.profile svg { width: 16px; height: 16px; flex: none; fill: var(--muted); }
+
+    main section { margin-bottom: 52px; scroll-margin-top: 80px; }
+    main h2 {
+      font-size: 21px; margin: 0 0 18px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    main p { margin: 0 0 12px; }
+    .interests { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip {
+      background: var(--tag-bg); color: var(--fg); border-radius: 999px;
+      padding: 2px 12px; font-size: 14px;
+    }
+
+    .pub {
+      display: grid; grid-template-columns: 200px 1fr; gap: 22px;
+      padding: 18px 0; border-bottom: 1px dashed var(--line);
+    }
+    .pub:last-child { border-bottom: 0; }
+    .pub .thumb {
+      background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+      overflow: hidden; aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center;
+    }
+    .pub .thumb img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+    .pub .title { font-weight: 620; font-size: 17px; line-height: 1.4; color: var(--fg); }
+    .pub .authors { font-size: 15px; color: var(--muted); margin: 4px 0; }
+    .pub .authors b { color: var(--fg); }
+    .pub .venue { font-size: 15px; font-style: italic; }
+    .pub .venue .badge {
+      font-style: normal; font-weight: 600; font-size: 12px; color: #fff; background: var(--accent);
+      border-radius: 4px; padding: 1px 7px; margin-right: 6px;
+    }
+    .links { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; }
+    .links a {
+      border: 1px solid var(--line); border-radius: 6px; padding: 1px 10px; color: var(--fg);
+    }
+    .links a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+    .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .project {
+      background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px;
+      display: flex; flex-direction: column;
+    }
+    .project h3 { font-size: 16px; margin: 0 0 4px; }
+    .project h3 a { color: var(--fg); }
+    .project .meta { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .project p { font-size: 14.5px; color: var(--muted); flex: 1; }
+    .project .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .project .tags span { font-size: 12px; background: var(--tag-bg); border-radius: 4px; padding: 0 8px; }
+
+    .blog-card {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px;
+    }
+    .blog-card a.btn {
+      background: var(--accent); color: #fff; border-radius: 8px; padding: 7px 16px; font-weight: 600;
+    }
+    .blog-card a.btn:hover { text-decoration: none; opacity: .9; }
+
+    footer {
+      border-top: 1px solid var(--line); color: var(--muted); font-size: 14px;
+      text-align: center; padding: 24px 16px 32px;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; padding-top: 28px; }
+      aside.profile { position: static; display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: center; }
+      aside.profile img { max-width: 120px; }
+      aside.profile h1 { margin-top: 0; }
+      aside.profile .contact { grid-column: 1 / -1; }
+      .pub { grid-template-columns: 1fr; gap: 12px; }
+      .pub .thumb { max-width: 360px; }
+      .projects { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      header.top .inner { padding: 10px 16px; }
+      header.top nav { gap: 14px; font-size: 14px; }
+      .layout { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="name" href="/">Haoyu Deng</a>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#publications">Publications</a>
+        <a href="#projects">Projects</a>
+        <a href="/blog/">Blog</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="profile">
+      <img src="/images/profile.jpg" alt="Photo of Haoyu Deng">
+      <div>
+        <h1>Haoyu Deng</h1>
+        <div class="role">University of Electronic Science and Technology of China (UESTC)</div>
+      </div>
+      <ul class="contact">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2-8 5-8-5V6l8 5 8-5v2.2z"/></svg>
+          <a href="mailto:academic@hydeng.cn">academic@hydeng.cn</a>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+          <a href="https://github.com/RisingEntropy">github.com/RisingEntropy</a>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h10V7H7zm0 4v2h10v-2H7zm0 4v2h7v-2H7z"/></svg>
+          <a href="/blog/">Blog · 学习笔记</a>
+        </li>
+      </ul>
+    </aside>
+
+    <main>
+      <section id="about">
+        <h2>About Me</h2>
+        <p>
+          I am Haoyu Deng, coming from the <b>University of Electronic Science and Technology of China (UESTC)</b>.
+          My research interests include computer vision, deep learning and embedded systems.
+          I hope to do some really fantastic research, for which I will spare no effort.
+        </p>
+        <p>
+          Besides research, I enjoy building things end to end — from FPGA and power-electronics hardware
+          to deploying neural networks on edge devices. I keep my study notes on my <a href="/blog/">blog</a>.
+        </p>
+        <div class="interests">
+          <span class="chip">Computer Vision</span>
+          <span class="chip">Deep Learning</span>
+          <span class="chip">Spiking Neural Networks</span>
+          <span class="chip">Tensor Decomposition</span>
+          <span class="chip">Embedded Systems</span>
+        </div>
+      </section>
+
+      <section id="publications">
+        <h2>Publications</h2>
+
+        <div class="pub">
+          <div class="thumb"><img src="https://cdn.risingentropy.top/images/20240517193725.png" alt="PFA architecture" loading="lazy"></div>
+          <div>
+            <div class="title">Tensor Decomposition Based Attention Module for Spiking Neural Networks</div>
+            <div class="authors"><b>Haoyu Deng</b>, Ruijie Zhu, Xuerui Qiu, Yule Duan, Malu Zhang<sup>†</sup>, Liang-Jian Deng<sup>†</sup></div>
+            <div class="venue"><span class="badge">KBS 2024</span>Knowledge-Based Systems, vol. 295, 111780, 2024</div>
+            <div class="links">
+              <a href="https://arxiv.org/pdf/2310.14576.pdf">PDF</a>
+              <a href="https://doi.org/10.1016/j.knosys.2024.111780">DOI</a>
+              <a href="https://github.com/RisingEntropy/PFA">Code</a>
+              <a href="/blog/paper/2024_PFA.html">Notes &amp; BibTeX</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="pub">
+          <div class="thumb"><img src="https://cdn.risingentropy.top/images/posts/20231225185730.png" alt="Characters Are Like Faces diagram" loading="lazy"></div>
+          <div>
+            <div class="title">Characters Are Like Faces</div>
+            <div class="authors"><b>Haoyu Deng</b>, Zhaoteng Ye, Yule Duan</div>
+            <div class="venue"><span class="badge">ICLR 2023</span>ICLR 2023 Tiny Papers</div>
+            <div class="links">
+              <a href="https://openreview.net/pdf?id=HM_jOWEYL7y">PDF</a>
+              <a href="https://github.com/RisingEntropy/Characters-Are-Like-Faces">Code</a>
+              <a href="/blog/paper/2023_characters_are_like_faces.html">Notes</a>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:14px;color:var(--muted);margin-top:10px">† Corresponding author.</p>
+      </section>
+
+      <section id="projects">
+        <h2>Projects</h2>
+        <div class="projects">
+          <div class="project">
+            <h3><a href="/blog/project/2024_Cell-scope.html">Cell Scope</a></h3>
+            <div class="meta">2024 · <a href="https://github.com/RisingEntropy/CellScope">GitHub</a></div>
+            <p>An AI-empowered medical stain sample viewer with whole-slide image browsing, neural-network segmentation and lesion cell counting.</p>
+            <div class="tags"><span>NCNN</span><span>Qt</span><span>Medical Image</span></div>
+          </div>
+          <div class="project">
+            <h3><a href="/blog/project/2024_Scholar-spider.html">Scholar Homepage Spider</a></h3>
+            <div class="meta">2024 · <a href="https://github.com/RisingEntropy/scholar-spider">GitHub</a> · <a href="/single_pages/demo/scholar_spider.html">Demo</a></div>
+            <p>Crawls Google Scholar / CNKI and draws co-authorship relation graphs among scholars.</p>
+            <div class="tags"><span>Python</span><span>JavaScript</span></div>
+          </div>
+          <div class="project">
+            <h3><a href="/blog/project/2023_NUEDC.html">NUEDC 2023 — Signal Separation (FPGA)</a></h3>
+            <div class="meta">2023 · National First Prize · <a href="https://github.com/RisingEntropy/2023EEDesignContest">GitHub</a></div>
+            <p>FPGA part of our solution to problem H of the 2023 National Undergraduate Electronics Design Contest: ADC, DAC, SPI register file and DDS.</p>
+            <div class="tags"><span>Verilog</span><span>Vivado</span></div>
+          </div>
+          <div class="project">
+            <h3><a href="/blog/project/2023_SmartPower.html">Smart Digital Power Supply</a></h3>
+            <div class="meta">2023 · <a href="https://github.com/RisingEntropy/SmartPower">GitHub</a></div>
+            <p>A digitally controlled buck-boost supply: 2.7–12 V input, up to 2 A output, ripple below 10 mV.</p>
+            <div class="tags"><span>Power</span><span>STM32</span></div>
+          </div>
+          <div class="project">
+            <h3><a href="/blog/project/2024_CharactersAreLikeFaces.html">Characters Are Like Faces — Code</a></h3>
+            <div class="meta">2023 · <a href="https://github.com/RisingEntropy/Characters-Are-Like-Faces">GitHub</a></div>
+            <p>Training, evaluation and web-serving code for the ICLR 2023 Tiny Paper, including a Spring Boot demo site.</p>
+            <div class="tags"><span>OCR</span><span>PyTorch</span></div>
+          </div>
+          <div class="project">
+            <h3><a href="/blog/project/2024_FPS-AI-HELPER.html">FPS AI Helper</a></h3>
+            <div class="meta">2024 · <a href="https://github.com/RisingEntropy/FPS-AI-Helper">GitHub</a></div>
+            <p>YOLO detection plus a PID controller for real-time aim assistance — an exercise in low-latency model deployment.</p>
+            <div class="tags"><span>NCNN</span><span>YOLO</span><span>Deployment</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="blog">
+        <h2>Blog</h2>
+        <div class="blog-card">
+          <div>Paper reading, course notes, math, and 290+ competitive-programming (OI) notes since 2018.</div>
+          <a class="btn" href="/blog/">Visit the blog →</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    © <span id="y">2026</span> Haoyu Deng
+  </footer>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>

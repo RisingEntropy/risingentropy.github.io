@@ -1,49 +1,32 @@
-# Vonge
+# risingentropy.github.io
 
-Vonge is a Personal portfolio/blog site template for Jekyll. Browse through a [live demo](https://jazzed-kale.cloudvent.net/).
-Increase the web presence of your brand with this configurable theme.
+Source of <https://risingentropy.top>.
 
-![Vonge template screenshot](_screenshot.png)
+```
+homepage/   static academic homepage, served at /        (index.html, images, single_pages, redirects)
+blog/       Hexo blog (theme: hexo-theme-auto), served at /blog/
+```
 
-Vonge was made by [CloudCannon](http://cloudcannon.com/), the JAMStack Cloud CMS.
-The component library is built and maintained for use with [Bookshop](https://github.com/cloudcannon/bookshop/)
+Pushing to `master` runs `.github/workflows/deploy.yml`, which builds the blog, merges it
+with `homepage/` and publishes the result to the `gh-pages` branch.
 
-Find more templates, themes and step-by-step Jekyll tutorials at [CloudCannon Community](https://cloudcannon.com/community/).
+## Writing a post
 
-[![Deploy to CloudCannon](https://buttons.cloudcannon.com/deploy.svg)](https://app.cloudcannon.com/register#sites/connect/github/CloudCannon/vonge-jekyll-bookshop-template)
+```bash
+cd blog
+npm install
+npx hexo new "my-post"      # creates source/_posts/my-post.md -> /blog/my-post.html
+npx hexo server             # preview at http://localhost:4000/blog/
+```
 
-## Features
+Math is rendered at build time with KaTeX (`$...$`, `$$...$$`).
+Posts that contain `{{` or `{%` need `disableNunjucks: true` in their front matter.
+Add `<!-- more -->` to choose where the index-page excerpt ends; otherwise the first 200 characters are shown.
 
-* Component library for website building
-* Fully configurable Website
-* Pre-built pages
-* Pre-styled components
-* Blog
-* Category pages
-* Testimonials
-* Portfolio
-* Live editing with [CloudCannon](http://cloudcannon.com/)
-* Optimised for editing in [CloudCannon](http://cloudcannon.com/)
-* Search engine optimisation
+## Local preview of the whole site
 
-## Develop
-
-Vonge was built with [Jekyll](http://jekyllrb.com/) version 4.2.0, but should support newer versions as well.
-
-Install the dependencies for Bookshop:
-
-~~~bash
-$ npm install
-~~~
-
-Install the Jekyll dependencies with [Bundler](http://bundler.io/):
-
-~~~bash
-$ npm run install-jekyll
-~~~
-
-Run the website:
-
-~~~bash
-$ npm start
-~~~
+```bash
+(cd blog && npx hexo generate)
+rm -rf _site && mkdir _site && cp -R homepage/. _site/ && cp -R blog/public _site/blog
+python3 -m http.server -d _site 8000
+```
