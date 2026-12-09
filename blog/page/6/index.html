@@ -84,7 +84,7 @@
     
     <div class="e-content article-entry" itemprop="articleBody">
       
-        <p>题面 有一个 d p [ i ] [ j ] = ( n ∗ n − ( n − i ) ∗ ( n − j )) ( n ∗ n + d p [ i − 1 ] [ j − 1 ] ∗ i ∗ j + d p [ i ] [ j − 1 ] ∗ j ∗ ( n − i ) + d p [ i − 1 ] [ j ] ∗ i ∗ ( n − j )) ​ 代码：</p>
+        <p>题面 有一个 $n \times n$ 的网格，其中 $m$ 个格子上涂了色。每次随机选择一个格子（有可能是涂过色的格子）涂色，求让网格每一行每一列都至少有一个格子涂了色的操作次数期望。 输入输出样例 输入 输出 解答 一类非常经典的概率DP问题，由于许多概率dp是倒着推得，所以我们用dp[i][j]表示还剩i行j列的的期望步数，那么显然有 $dp[0][0] = 0.0$ ，然后考虑转移，有如下…</p>
         
           <p class="article-more-link">
             <a href="/blog/move-from-leanote-260.html#more">Read More</a>
@@ -93,7 +93,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://risingentropy.top/blog/move-from-leanote-260.html" data-id="cmxfwi6wg00gwxb0j7ilsemkn" data-title="【概率期望】CF398B Painting The Wall" class="article-share-link">分享</a>
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-260.html" data-id="cmxfwmrfi00gwy60j27lxb2cf" data-title="【概率期望】CF398B Painting The Wall" class="article-share-link">分享</a>
       
       
       
@@ -142,7 +142,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://risingentropy.top/blog/move-from-leanote-257.html" data-id="cmxfwi6we00gkxb0jfedjh3pk" data-title="oi-HAOI2008硬币购物" class="article-share-link">分享</a>
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-257.html" data-id="cmxfwmrfg00gky60j0ak49jw5" data-title="oi-HAOI2008硬币购物" class="article-share-link">分享</a>
       
       
       
@@ -182,7 +182,7 @@
     
     <div class="e-content article-entry" itemprop="articleBody">
       
-        <p>容斥原理 公式 ( m − 17 ) / l c m ( A , B ) 同样的，对于更多的数也是如此。 然后这道题就是个比较显然的容斥原理，枚举每个数选还是不选，如果选的数的个数为偶数个，则乘上-1的系数。注意剪枝，因为如果搜索的过程中，lcm已经大于m了，直接 return ，然后从大的开始搜。</p>
+        <p>容斥原理 公式 $|\bigcup\limits_{i = 1}^na_i| = \sum\limits_{k = 1}^{n}(-1)^{k-1}\times\sum\limits_{1\leq i_1\le i_2\le i_3...i_k\leq n}|\bigcap\limits_{i = 1}^k a_{i_k}|$ 例题 woj2592 cost 数： “给你一个有n个正整数的数列{a…</p>
         
           <p class="article-more-link">
             <a href="/blog/move-from-leanote-256.html#more">Read More</a>
@@ -191,7 +191,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://risingentropy.top/blog/move-from-leanote-256.html" data-id="cmxfwi6wd00ghxb0jcdrz35lp" data-title="容斥原理小记" class="article-share-link">分享</a>
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-256.html" data-id="cmxfwmrff00ghy60j08499tmn" data-title="容斥原理小记" class="article-share-link">分享</a>
       
       
       
@@ -240,7 +240,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://risingentropy.top/blog/move-from-leanote-255.html" data-id="cmxfwi6wd00gexb0jf1t1cafa" data-title="【贪心】购买书籍" class="article-share-link">分享</a>
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-255.html" data-id="cmxfwmrff00gey60ja1t5e1we" data-title="【贪心】购买书籍" class="article-share-link">分享</a>
       
       
       
@@ -280,7 +280,7 @@
     
     <div class="e-content article-entry" itemprop="articleBody">
       
-        <p>测试 T1 求由 1 到 n 一共 n 个数字组成的所有排列中，逆序对个数为 k 的有多少个 解答 动态规划： dp[i][j]表示长度为i，逆序对个数为j的方案数，那么有如下转移： min ( 2 i ∗ ( i − 1 ) ​ , k ) ，但是当逆序对的上界较小的时候，在维护逆序对的时候更新不到后面去，导致后面转移的时候前缀和为0，所以干脆上界就直接设为k好了。 代码： T2 一个长度为 n…</p>
+        <p>测试 T1 求由 1 到 n 一共 n 个数字组成的所有排列中，逆序对个数为 k 的有多少个 解答 动态规划： dp[i][j]表示长度为i，逆序对个数为j的方案数，那么有如下转移： $dp[i][j] = dp[i-1][j]+\sum dp[i-1][k](1\le k&lt;i)$ 然后对于后面那一坨，做一个前缀和优化。但是要注意一点，就是j的范围，因为我们在枚举的时候，逆序对的上界是一个 …</p>
         
           <p class="article-more-link">
             <a href="/blog/move-from-leanote-254.html#more">Read More</a>
@@ -289,7 +289,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://risingentropy.top/blog/move-from-leanote-254.html" data-id="cmxfwi6wc00gbxb0j270yg2fg" data-title="unknown title" class="article-share-link">分享</a>
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-254.html" data-id="cmxfwmrfe00gby60jgki39kl3" data-title="unknown title" class="article-share-link">分享</a>
       
       
       
@@ -338,7 +338,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://risingentropy.top/blog/move-from-leanote-251.html" data-id="cmxfwi6wb00g2xb0jfbaa4906" data-title="BM算法" class="article-share-link">分享</a>
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-251.html" data-id="cmxfwmrfd00g2y60j06g9cb4k" data-title="BM算法" class="article-share-link">分享</a>
       
       
       
@@ -387,7 +387,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://risingentropy.top/blog/move-from-leanote-253.html" data-id="cmxfwi6wc00g8xb0j1f5zd7a1" data-title="【区间DP】glod在奔跑中吃草" class="article-share-link">分享</a>
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-253.html" data-id="cmxfwmrfe00g8y60j5a4o4vvo" data-title="【区间DP】glod在奔跑中吃草" class="article-share-link">分享</a>
       
       
       
@@ -427,7 +427,7 @@
     
     <div class="e-content article-entry" itemprop="articleBody">
       
-        <p>T1 神奇的幻方 水题，模拟就行。但是初赛可能会考幻方补全程序. T2 信息传递 就是求最小环 T3 斗地主 模拟题，策略就是先找顺子，再找带的，最后出单牌。反正这题是因为数据水，这种策略其实是错误的。 T4 跳石头 二分板子题 T5 子串 显然是个DP。dp[i][j][k][0/1]表示A匹配i位B匹配j位分成k段，第i位选不选。 则有如下转移 若A[i]=B[j] d p [ i ] [ j…</p>
+        <p>T1 神奇的幻方 水题，模拟就行。但是初赛可能会考幻方补全程序. T2 信息传递 就是求最小环 T3 斗地主 模拟题，策略就是先找顺子，再找带的，最后出单牌。反正这题是因为数据水，这种策略其实是错误的。 T4 跳石头 二分板子题 T5 子串 显然是个DP。dp[i][j][k][0/1]表示A匹配i位B匹配j位分成k段，第i位选不选。 则有如下转移 若A[i]=B[j] $dp[i][j][k][…</p>
         
           <p class="article-more-link">
             <a href="/blog/move-from-leanote-252.html#more">Read More</a>
@@ -436,7 +436,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://risingentropy.top/blog/move-from-leanote-252.html" data-id="cmxfwi6wb00g5xb0j2xvq2tgs" data-title="【NOIP专题】NOIP2015" class="article-share-link">分享</a>
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-252.html" data-id="cmxfwmrfd00g5y60jhbo49zty" data-title="【NOIP专题】NOIP2015" class="article-share-link">分享</a>
       
       
       
@@ -485,7 +485,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://risingentropy.top/blog/move-from-leanote-249.html" data-id="cmxfwi6wa00ftxb0jcuar6dwx" data-title="CSP-S 注意事项" class="article-share-link">分享</a>
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-249.html" data-id="cmxfwmrfc00fty60jho4hh47j" data-title="CSP-S 注意事项" class="article-share-link">分享</a>
       
       
       
@@ -534,7 +534,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://risingentropy.top/blog/move-from-leanote-250.html" data-id="cmxfwi6wa00fzxb0j2eb014tw" data-title="停课复习" class="article-share-link">分享</a>
+      <a data-url="https://risingentropy.top/blog/move-from-leanote-250.html" data-id="cmxfwmrfd00fzy60jd07ffn9l" data-title="停课复习" class="article-share-link">分享</a>
       
       
       
