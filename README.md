@@ -1,6 +1,6 @@
 # risingentropy.github.io
 
-Source of <https://risingentropy.top>.
+Source of <https://hydeng.cn>.
 
 ```
 homepage/   static academic homepage, served at /        (index.html, images, single_pages, redirects)

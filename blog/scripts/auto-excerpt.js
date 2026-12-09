@@ -1,18 +1,46 @@
 'use strict';
-// Show a short plain-text excerpt on index pages for posts without <!-- more -->,
+// Show a short excerpt on index pages for posts without <!-- more -->,
 // instead of rendering every full post on the home page.
+// Text is stripped of markup and truncated; KaTeX formulas are kept rendered.
+const MATH = /<section><eqn>[\s\S]*?<\/eqn><\/section>|<eqn>[\s\S]*?<\/eqn>|<eq>[\s\S]*?<\/eq>/g;
+const MATH_WEIGHT = 8; // how many characters a formula counts as toward the limit
+
 hexo.extend.filter.register('after_post_render', function (data) {
   const limit = (this.theme.config && this.theme.config.auto_excerpt) || 0;
   if (!limit || data.layout !== 'post' || (data.excerpt && data.excerpt.length)) return data;
-  let text = data.content
-    // display math is dropped; inline math is shown as its TeX source
-    .replace(/<eqn>[\s\S]*?<\/eqn>/g, ' ')
-    .replace(/<eq>[\s\S]*?<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>[\s\S]*?<\/eq>/g, ' $$$1$$ ')
+
+  const formulas = [];
+  const text = data.content
+    .replace(MATH, m => {
+      const display = m.startsWith('<section>');
+      formulas.push(display ? '<span class="excerpt-display-math">' + m.replace(/^<section>|<\/section>$/g, '') + '</span>' : m);
+      return '\u0000' + (formulas.length - 1) + '\u0000';
+    })
     .replace(/<(script|style|pre|figure)[\s\S]*?<\/\1>/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (text.length > limit) text = text.slice(0, limit) + '…';
-  data.excerpt = '<p>' + text.replace(/&(?![a-z#0-9]+;)/gi, '&amp;').replace(/</g, '&lt;') + '</p>';
+
+  // split into plain-text pieces and formula tokens, then truncate by weighted length
+  const parts = text.split(/\u0000(\d+)\u0000/);
+  let out = '';
+  let used = 0;
+  let truncated = false;
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 1) {
+      if (used + MATH_WEIGHT > limit) { truncated = true; break; }
+      out += formulas[Number(parts[i])];
+      used += MATH_WEIGHT;
+    } else {
+      const piece = parts[i];
+      const room = limit - used;
+      const escaped = s => s.replace(/&(?![a-z#0-9]+;)/gi, '&amp;').replace(/</g, '&lt;');
+      if (piece.length > room) { out += escaped(piece.slice(0, room)); truncated = true; break; }
+      out += escaped(piece);
+      used += piece.length;
+    }
+  }
+  if (truncated) out += '…';
+  data.excerpt = '<div class="auto-excerpt">' + out + '</div>';
   return data;
 });
