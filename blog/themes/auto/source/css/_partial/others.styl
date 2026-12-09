@@ -17,18 +17,41 @@
     color: color-link
 
 .tag-list
-  overflow:auto
-  zoom:1
+  display: flex
+  flex-wrap: wrap
+  gap: 6px 8px
+  list-style: none
+  margin: 0
+  padding: 0
+.tag-list-item
+  display: inline-flex
+  align-items: baseline
+  padding: 1px 10px
+  border: 1px solid #666
+  border-radius: 20px
+  line-height: line-height
+  transition: border-color 0.2s
+  &:hover
+    border-color: color-link
+.widget .tag-list-link,
 .tag-list-link
+  display: inline
   text-decoration: none
   color: color-default
   transition: color 0.2s
-  line-height: line-height
-  float:left
-  padding:1px 10px
-  border:1px solid #666
-  margin-right:10px
-  margin-bottom:5px
-  border-radius:20px
   &:hover
     color: color-link
+.tag-list-item .tag-list-count
+  padding-left: 4px
+// keep counts on the same line as the link in sidebar category/archive widgets
+.widget .category-list-item,
+.widget .archive-list-item
+  display: flex
+  align-items: baseline
+  justify-content: space-between
+  .category-list-link,
+  .archive-list-link
+    display: inline
+.widget .category-list-count,
+.widget .archive-list-count
+  flex: none
